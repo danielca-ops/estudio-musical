@@ -3,7 +3,7 @@ const mod=(a,n)=>((a%n)+n)%n;
 const QUINTAS=[0,-5,2,-3,4,-1,6,1,-4,3,-2,5];
 // las teclas blancas ajenas a la tonalidad se escriben con su nombre normal (Fa, no Mi♯)
 const BLANCA={0:'C',2:'D',4:'E',5:'F',7:'G',9:'A',11:'B'};
-const NOMBRE={C:'Do',D:'Re',E:'Mi',F:'Fa',G:'Sol',A:'La',B:'Si'};
+const NOMBRE=IDIOMA==='en'?{C:'C',D:'D',E:'E',F:'F',G:'G',A:'A',B:'B'}:{C:'Do',D:'Re',E:'Mi',F:'Fa',G:'Sol',A:'La',B:'Si'};
 const pulsosDe=P=>{const b=P.pulsos;if(P.factor===2)return b.flatMap((x,i)=>i+1<b.length?[x,(x+b[i+1])/2]:[x]);if(P.factor===.5)return b.filter((_,i)=>i%2===0);return b;};
 function aTiempo(b,p){const n=b.length,i=Math.max(0,Math.min(n-2,Math.floor(p)));return b[i]+(p-i)*(b[i+1]-b[i]);}
 function aPulso(b,t){let lo=0,hi=b.length-1;while(hi-lo>1){const k=(lo+hi)>>1;b[k]<=t?lo=k:hi=k;}return lo+(t-b[lo])/(b[lo+1]-b[lo]);}
@@ -49,7 +49,7 @@ function transporte(P){
 const quintasDe=(P,tr=transporte(P))=>QUINTAS[mod(P.tono.tonica+tr+(P.tono.modo==='menor'?3:0),12)];
 function deletrear(m,q){for(let n=q-3;n<=q+8;n++)if(mod(n*7,12)===mod(m,12)){if(n>q+5&&mod(m,12) in BLANCA)n=mod(n+13,12)-1;const alt=Math.floor((n+1)/7),letra='FCGDAEB'[mod(n+1,7)];
   return {letra,alt,oct:Math.floor((m-alt)/12)-1,nombre:NOMBRE[letra]+(alt>0?'♯'.repeat(alt):'♭'.repeat(-alt))};}}
-function nombreTono(P,tr){const q=quintasDe(P,tr),t=deletrear(mod(P.tono.tonica+tr,12)+60,q);return `${t.nombre} ${P.tono.modo}`;}
+function nombreTono(P,tr){const q=quintasDe(P,tr),t=deletrear(mod(P.tono.tonica+tr,12)+60,q);return `${t.nombre} ${T(P.tono.modo)}`;}
 
 const TIPOS={16:['whole',0],12:['half',1],8:['half',0],6:['quarter',1],4:['quarter',0],3:['eighth',1],2:['eighth',0],1:['16th',0]};
 function trocear(pos,largo,silencio){const r=[];while(largo>0){
@@ -72,7 +72,7 @@ function aMusicXML(P){
       compases[p/C|0].push(x+'</note>');});};
   let pos=0;for(const n of P.notas){if(n.s>pos)poner(pos,n.s-pos,null);poner(n.s,n.d,n.m);pos=n.s+n.d;}
   if(pos<compases.length*C)poner(pos,compases.length*C-pos,null);
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">\n<score-partwise version="3.1"><work><work-title>${esc(P.titulo)}</work-title></work><part-list><score-part id="P1"><part-name>Piano, mano derecha</part-name></score-part></part-list><part id="P1">`+
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">\n<score-partwise version="3.1"><work><work-title>${esc(P.titulo)}</work-title></work><part-list><score-part id="P1"><part-name>${T('Piano, mano derecha')}</part-name></score-part></part-list><part id="P1">`+
     compases.map((c,i)=>`<measure number="${i+1}">`+(i?'':`<attributes><divisions>4</divisions><key><fifths>${q}</fifths><mode>${P.tono.modo==='mayor'?'major':'minor'}</mode></key><time><beats>${P.compas}</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><direction placement="above"><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>${bpmDe(P)}</per-minute></metronome></direction-type><sound tempo="${bpmDe(P)}"/></direction>`)+
     c.join('')+(i===compases.length-1?'<barline location="right"><bar-style>light-heavy</bar-style></barline>':'')+'</measure>').join('\n')+'</part></score-partwise>';
 }

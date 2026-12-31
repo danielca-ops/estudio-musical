@@ -1,0 +1,62 @@
+ESTUDIO MUSICAL
+
+LANGUAGE
+The app is in English by default. To use it in Spanish, change "Language" at the bottom left.
+
+INSTALL
+1. Extract the whole ZIP into a short path, for example C:\EstudioMusical.
+2. Open instalar.bat. If Windows shows a blue warning: More info > Run anyway.
+3. If Python 3.11 is missing, it is installed and you are asked to open instalar.bat again.
+You need about 8 GB of free space and an internet connection.
+
+UPDATE
+1. Close the app.
+2. Copy everything inside the new ZIP's folder over your current folder (the one that
+   contains a folder called "entorno") and choose to replace the files.
+3. Open instalar.bat in that folder. It only downloads what is new.
+Your songs, stems and sheet music are kept.
+
+OPEN
+Double-click "Estudio Musical" on your desktop. Close its window to exit.
+Do not move the folder: the shortcut would stop working (if you move it, open instalar.bat again).
+
+FROM SONG TO SHEET MUSIC
+1. Import an MP3 or MP4 (WAV, FLAC, M4A, MKV, MOV and WebM also work). 20 minutes at most.
+2. Click "Split into stems".
+3. In "Sheet music", choose Vocals and click "Create sheet music".
+4. Listen to it and correct the notes in the editor below.
+5. Save it as PDF, MIDI or MusicXML (MuseScore can open MusicXML).
+
+PRACTICE
+Notes fall towards their key. With "Wait for me to play each note", the melody stops until
+you hit the highlighted key. Play with the computer keyboard or the mouse.
+
+YOUTUBE
+Paste a link and the video plays above the piano. You can slow it down and loop a part.
+Nothing is downloaded. Some owners do not allow their videos to be played outside YouTube.
+
+CONVERT
+Turns several files into MP3, WAV or FLAC at once.
+Everything you export or convert goes to Downloads > Estudio Musical.
+
+IF THE SHEET MUSIC IS WRONG
+- Notes last twice or half as long as they should: use Tempo /2 or x2.
+- Bar lines do not fall on the strong beat: click "Shift one beat".
+- The melody moves to another instrument: choose that stem and fill in "from" and "to".
+- Detail is missing: turn off "Simple rhythm".
+- Triplets are not written as such: they are rounded to eighth or sixteenth notes.
+
+IF SOMETHING FAILS
+- The window does not open: try abrir_en_navegador.bat (opens the app in your browser)
+  and check registro.txt.
+- The taskbar icon is not the app's icon: unpin it, open instalar.bat, open the app from
+  the desktop and pin it again.
+- Splitting is slow: the name of your graphics card should appear at the bottom left.
+  If not, update the NVIDIA driver, delete the "entorno" folder and open instalar.bat.
+
+UNINSTALL
+Delete the folder and the shortcuts. The AI models are in C:\Users\YOUR_USER\.cache\torch.
+
+BUILT WITH
+Demucs (stems), librosa (melody), FFmpeg (audio), OpenSheetMusicDisplay (sheet music)
+and pywebview (window).

@@ -1,21 +1,25 @@
 @echo off
 setlocal
-title Instalar Estudio Musical
+title Estudio Musical - Install / Instalar
 cd /d "%~dp0"
 if not exist app.py goto sinextraer
 
 echo.
-echo  Instalando Estudio Musical 2 en esta carpeta.
-echo  La primera vez ocupa unos 8 GB y tarda bastante.
-echo  Si ya tenias la version 1, solo descarga lo nuevo.
+echo  Installing Estudio Musical in this folder.
+echo  The first time it needs about 8 GB and takes a while. Updates are quick.
+echo.
+echo  Instalando Estudio Musical en esta carpeta.
+echo  La primera vez ocupa unos 8 GB y tarda bastante. Actualizar es rapido.
 echo.
 
 py -3.11 --version >nul 2>&1
 if not errorlevel 1 goto entorno
+echo  Python 3.11 is missing. Installing it with winget...
 echo  Falta Python 3.11. Lo instalo con winget...
 winget install -e --id Python.Python.3.11 --scope user --accept-package-agreements --accept-source-agreements
 if errorlevel 1 goto sinpython
 echo.
+echo  Python installed. Close this window and open instalar.bat again.
 echo  Python instalado. Cierra esta ventana y abre instalar.bat otra vez.
 pause
 exit /b 0
@@ -31,35 +35,41 @@ set "TORCH=https://download.pytorch.org/whl/cu124"
 nvidia-smi >nul 2>&1
 if errorlevel 1 set "TORCH=https://download.pytorch.org/whl/cpu"
 echo.
-echo  Paso 1 de 3: motor de IA (la descarga grande)
+echo  Step 1 of 3: AI engine, the big download / Paso 1 de 3: motor de IA, la descarga grande
 "%PY%" -m pip install torch==2.5.1 torchaudio==2.5.1 --index-url %TORCH%
 if errorlevel 1 goto fallo
 echo.
-echo  Paso 2 de 3: librerias de audio
+echo  Step 2 of 3: audio libraries / Paso 2 de 3: librerias de audio
 "%PY%" -m pip install -r requirements.txt
 if errorlevel 1 goto fallo
 echo.
-echo  Paso 3 de 3: modelos de separacion
+echo  Step 3 of 3: separation models / Paso 3 de 3: modelos de separacion
 "%PY%" comprobar.py
 if errorlevel 1 goto fallo
 echo.
 powershell -NoProfile -ExecutionPolicy Bypass -File acceso_directo.ps1
 echo.
+echo  Done. Open "Estudio Musical" from your desktop.
 echo  Listo. Abre "Estudio Musical" desde el escritorio.
 pause
 exit /b 0
 
 :sinextraer
+echo  Extract the whole ZIP into a folder first and open instalar.bat from there.
 echo  Primero extrae el ZIP completo en una carpeta y abre instalar.bat desde ahi.
 pause
 exit /b 1
 :sinpython
+echo  Python could not be installed. Get Python 3.11 from python.org and try again.
 echo  No he podido instalar Python. Descarga Python 3.11 de python.org y repite.
 pause
 exit /b 1
 :fallo
 echo.
-echo  La instalacion ha fallado. Copia las ultimas lineas y mandaselas a Claude.
-echo  Puedes volver a abrir instalar.bat: sigue por donde iba.
+echo  The installation failed. You can open instalar.bat again: it continues where it stopped.
+echo  If it fails again, copy the last lines and report them at
+echo  La instalacion ha fallado. Puedes abrir instalar.bat otra vez: sigue por donde iba.
+echo  Si vuelve a fallar, copia las ultimas lineas y avisa en
+echo  https://github.com/danielca-ops/estudio-musical/issues
 pause
 exit /b 1

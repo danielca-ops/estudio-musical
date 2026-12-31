@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Estudio Musical</title><link rel="stylesheet" href="/web/estilo.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%23262a28'/><path d='M4 3v10M8 6v7M12 4v9' stroke='%23e2592b' stroke-width='2'/></svg>"></head>
 <body>
@@ -9,6 +9,7 @@
   <p class="nota">También puedes arrastrar aquí el archivo.</p>
   <details id="directo"><summary>Importar desde un enlace directo</summary><form><input id="d-url" type="text" placeholder="https://…/cancion.mp3" aria-label="Enlace directo a un archivo"><button>Importar</button></form></details>
   <ul id="lista"></ul>
+  <label id="idioma-l">Idioma <select id="idioma"><option value="en">English</option><option value="es">Español</option></select></label>
   <p id="equipo" class="nota"></p>
 </aside>
 <main>
@@ -120,5 +121,5 @@
 <div id="soltar" hidden>Suelta el archivo para importarlo</div>
 <div id="impresion"></div>
 <script src="/web/lib/opensheetmusicdisplay.min.js"></script>
-<script src="/web/sinte.js"></script><script src="/web/partitura.js"></script><script src="/web/app.js"></script><script src="/web/extras.js"></script>
+<script src="/web/idioma.js"></script><script src="/web/sinte.js"></script><script src="/web/partitura.js"></script><script src="/web/app.js"></script><script src="/web/extras.js"></script>
 </body></html>

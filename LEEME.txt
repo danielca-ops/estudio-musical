@@ -1,9 +1,12 @@
-ESTUDIO MUSICAL 2
+ESTUDIO MUSICAL
 
-SI YA TIENES LA VERSIÓN 1
-1. Cierra la app: la ventana negra y la pestaña del navegador.
-2. Abre este ZIP y entra en la carpeta EstudioMusical. Copia todo lo que hay dentro.
-3. Pégalo en la carpeta donde instalaste la versión 1 (la que tiene la carpeta «entorno»)
+IDIOMA
+La app viene en inglés. Para usarla en español, cambia «Language» a «Español», abajo a la izquierda.
+
+SI YA TIENES UNA VERSIÓN ANTERIOR
+1. Cierra la app.
+2. Abre este ZIP y entra en la carpeta que contiene. Copia todo lo que hay dentro.
+3. Pégalo en la carpeta donde instalaste la app (la que tiene la carpeta «entorno»)
    y elige «Reemplazar los archivos en el destino».
 4. Abre instalar.bat en esa carpeta. Solo descarga lo nuevo.
 Tus canciones, pistas y partituras se conservan.

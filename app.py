@@ -3,7 +3,7 @@ import json, logging, os, re, shutil, subprocess, sys, threading, time, tracebac
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 import requests
-from flask import Flask, abort, jsonify, request, send_file, send_from_directory
+from flask import Flask, Response, abort, jsonify, request, send_file, send_from_directory
 import motor
 from motor import ErrorUsuario
 
@@ -12,8 +12,10 @@ CANCIONES = AQUI / "canciones"
 CANCIONES.mkdir(exist_ok=True)
 PUERTO = 8765
 MAX_MIN = 20
-VERSION = 2
+VERSION = 3
 ENLACES = AQUI / "enlaces.json"
+AJUSTES = AQUI / "ajustes.json"
+IDIOMAS = ("en", "es")  # el primero es el predeterminado
 ventana = None
 MODELOS = {"htdemucs_6s", "htdemucs_ft"}
 PISTAS = {"original", "vocals", "drums", "bass", "guitar", "piano", "other"}
@@ -102,7 +104,22 @@ def lanzar(fn):
 
 @app.get("/")
 def inicio():
-    return send_from_directory(AQUI / "web", "index.html")
+    html = (AQUI / "web" / "index.html").read_text("utf-8").replace('<html lang="en">', f'<html lang="{idioma()}">', 1)
+    return Response(html, mimetype="text/html", headers={"Cache-Control": "no-store"})
+
+
+def idioma():
+    i = (leer(AJUSTES) or {}).get("idioma")
+    return i if i in IDIOMAS else IDIOMAS[0]
+
+
+@app.put("/api/ajustes")
+def ajustes():
+    i = request.get_json().get("idioma")
+    if i not in IDIOMAS:
+        abort(400)
+    escribir(AJUSTES, {"idioma": i})
+    return jsonify(ok=True)
 
 
 @app.get("/web/<path:f>")
@@ -352,6 +369,7 @@ def exportar(cid):
     d = request.get_json()
     fmt = "wav" if d.get("formato") == "wav" else "mp3"
     sal = c / "exportar"
+    nombres = NOMBRES[idioma()]
     with cerrojo:
         shutil.rmtree(sal, ignore_errors=True)
         sal.mkdir()
@@ -364,7 +382,7 @@ def exportar(cid):
                     if fmt == "mp3":
                         motor.a_mp3(r, sal / f"{p}.mp3")
                         r = sal / f"{p}.mp3"
-                    z.write(r, f"{NOMBRES.get(p, p)}.{fmt}")
+                    z.write(r, f"{nombres.get(p, p)}.{fmt}")
         else:
             gan = [(ruta_pista(c, p), g) for p, g in gan if g > 0]
             if not gan:
@@ -374,17 +392,19 @@ def exportar(cid):
             if fmt == "mp3":
                 motor.a_mp3(final, sal / "mezcla.mp3")
                 final = sal / "mezcla.mp3"
-        r = ruta_libre(f"{leer(c / 'meta.json')['titulo']} {'pistas' if d.get('sueltas') else 'mezcla'}{final.suffix}")
+        r = ruta_libre(f"{leer(c / 'meta.json')['titulo']} {nombres['pistas' if d.get('sueltas') else 'mezcla']}{final.suffix}")
         shutil.move(final, r)
         shutil.rmtree(sal, ignore_errors=True)
     return jsonify(archivo=r.name)
 
 
-NOMBRES = {"vocals": "voz", "drums": "bateria", "bass": "bajo", "guitar": "guitarra",
-           "piano": "piano", "other": "resto", "original": "original"}
+NOMBRES = {"es": {"vocals": "voz", "drums": "bateria", "bass": "bajo", "guitar": "guitarra", "other": "resto",
+                  "pistas": "pistas", "mezcla": "mezcla"},
+           "en": {"pistas": "stems", "mezcla": "mix"}}  # las pistas ya tienen nombre en inglés
 
 
-def mensaje(texto):
+def mensaje(en, es):
+    texto = es if idioma() == "es" else en
     if os.name == "nt":
         import ctypes
         ctypes.windll.user32.MessageBoxW(0, texto, "Estudio Musical", 0x40)
@@ -439,14 +459,16 @@ def main():
     try:
         e = local.get(url + "/api/estado", timeout=10).json()
         if e.get("version") != VERSION:
-            mensaje("La versión anterior sigue abierta. Cierra su ventana negra y vuelve a abrir la app.")
+            mensaje("The previous version is still open. Close its window and open the app again.",
+                    "La versión anterior sigue abierta. Cierra su ventana y vuelve a abrir la app.")
         elif not local.post(url + "/api/enfocar", timeout=5).json()["ventana"]:
             webbrowser.open(url)
         return
     except requests.ConnectionError:
         pass
     except Exception:
-        mensaje(f"Otro programa está usando el puerto {PUERTO}. Ciérralo o reinicia el PC y vuelve a probar.")
+        mensaje(f"Another program is using port {PUERTO}. Close it or restart the PC and try again.",
+                f"Otro programa está usando el puerto {PUERTO}. Ciérralo o reinicia el PC y vuelve a probar.")
         return
     for resto in CANCIONES.glob("tmp-*"):
         resto.unlink(missing_ok=True)
@@ -454,7 +476,8 @@ def main():
     from waitress import create_server
     servidor = create_server(app, host="127.0.0.1", port=PUERTO, threads=8, max_request_body_size=8 << 30)
     if "--servidor" in sys.argv or "--navegador" in sys.argv:
-        print(f"\n  Estudio Musical: {url}\n  Deja esta ventana abierta. Para salir, ciérrala.\n")
+        print(f"\n  Estudio Musical: {url}\n  Keep this window open. Close it to exit."
+              "\n  Deja esta ventana abierta. Para salir, ciérrala.\n")
         if "--navegador" in sys.argv:
             threading.Timer(1, webbrowser.open, [url]).start()
         servidor.run()

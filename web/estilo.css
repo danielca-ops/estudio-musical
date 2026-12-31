@@ -15,6 +15,7 @@ button.principal:hover:not(:disabled),.boton.principal:hover{background:#a93613;
 button.activo{background:var(--oscuro);border-color:var(--oscuro);color:#fff}
 #lateral{background:var(--oscuro);color:#e9ebe4;padding:20px 14px;display:flex;flex-direction:column;gap:8px;min-height:0}
 #lateral .nota{color:#aeb6ae}#lateral .boton{text-align:center}
+#idioma-l{display:flex;align-items:center;gap:8px;font-size:14px}#idioma-l select{flex:1;color:var(--tinta)}
 #lista{list-style:none;margin:10px 0 0;padding:0;overflow:auto;flex:1}
 #lista li{display:flex;border-radius:4px}#lista li.sel{background:#434a46}
 #lista button{background:none;border:0;color:inherit;text-align:left}
@@ -55,7 +56,7 @@ kbd{font:600 13px/1 var(--titulo);background:#f3f4ef;border:1px solid var(--line
 #piano-zona{background:var(--oscuro);padding:8px 10px 10px}
 #piano{position:relative;height:124px;touch-action:none;user-select:none}
 .tecla{position:absolute;top:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:11px;line-height:1.15;cursor:pointer;padding-bottom:4px}
-.tecla i{font-style:normal;opacity:.7}
+.tecla i{font-style:normal;border:1px solid;border-radius:3px;padding:0 3px;margin-bottom:3px;opacity:.75;font-size:10px}
 .blanca{height:100%;background:#f7f7f2;border:1px solid #8b9189;border-radius:0 0 4px 4px;color:#4f5853}.negra{height:60%;background:#171a19;border-radius:0 0 3px 3px;color:#c6ccc5;z-index:1}
 .tecla.on{background:#ef7a4f;color:#1f2422}
 #aviso button{min-height:0;padding:3px 10px;margin-left:12px;background:#434a46;border-color:#6c746e;color:#fff}

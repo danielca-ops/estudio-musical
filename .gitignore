@@ -5,6 +5,7 @@ __pycache__/
 # Datos personales: canciones, pistas, partituras y vídeos guardados
 canciones/
 enlaces.json
+ajustes.json
 
 # Datos de la ventana y mensajes de error
 ventana/

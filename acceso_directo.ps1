@@ -37,7 +37,7 @@ foreach ($d in 'Desktop', 'Programs') {
     $l.IconLocation = (Join-Path $PSScriptRoot 'icono.ico') + ',0'
     $l.Save()
   } catch {
-    Write-Host '  No he podido crear un acceso directo. Usa iniciar.bat.'
+    Write-Host '  Shortcut not created, use iniciar.bat. / Sin acceso directo: usa iniciar.bat.'
     continue
   }
   try { [Acceso]::PonerId($ruta, 'EstudioMusical.App') } catch { }

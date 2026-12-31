@@ -6,5 +6,5 @@ entorno\Scripts\python.exe app.py --navegador
 if errorlevel 1 pause
 exit /b 0
 :falta
-echo  Primero abre instalar.bat.
+echo  Open instalar.bat first. / Primero abre instalar.bat.
 pause
