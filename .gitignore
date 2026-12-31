@@ -1,0 +1,13 @@
+# Librerías instaladas (unos 8 GB)
+entorno/
+__pycache__/
+
+# Datos personales: canciones, pistas, partituras y vídeos guardados
+canciones/
+enlaces.json
+
+# Datos de la ventana y mensajes de error
+ventana/
+ventana-edge/
+registro.txt
+*.tmp

@@ -1,0 +1,6 @@
+# los archivos de Windows se guardan tal cual
+*.bat -text
+*.ps1 -text
+*.ico binary
+*.png binary
+web/lib/* -text linguist-vendored

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estudio Musical</title><link rel="stylesheet" href="/web/estilo.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%23262a28'/><path d='M4 3v10M8 6v7M12 4v9' stroke='%23e2592b' stroke-width='2'/></svg>"></head>
+<body>
+<aside id="lateral">
+  <h1>Estudio Musical</h1>
+  <label class="boton principal" id="importar">Importar canción o vídeo<input type="file" id="archivo" accept="audio/*,video/*,.mp3,.mp4,.wav,.flac,.m4a,.ogg,.mkv,.mov,.webm" multiple hidden></label>
+  <p class="nota">También puedes arrastrar aquí el archivo.</p>
+  <details id="directo"><summary>Importar desde un enlace directo</summary><form><input id="d-url" type="text" placeholder="https://…/cancion.mp3" aria-label="Enlace directo a un archivo"><button>Importar</button></form></details>
+  <ul id="lista"></ul>
+  <p id="equipo" class="nota"></p>
+</aside>
+<main>
+  <nav role="tablist">
+    <button role="tab" data-vista="mezcla" aria-selected="true">Pistas</button>
+    <button role="tab" data-vista="partitura" aria-selected="false">Partitura</button>
+    <button role="tab" data-vista="practica" aria-selected="false">Practicar</button>
+    <button role="tab" data-vista="sinte" aria-selected="false">Sonido y grabación</button>
+    <button role="tab" data-vista="youtube" aria-selected="false">YouTube</button>
+    <button role="tab" data-vista="convertir" aria-selected="false">Convertir</button>
+    <div id="transporte">
+      <button id="play" class="redondo" aria-label="Reproducir" disabled></button>
+      <span id="tiempo">0:00 / 0:00</span>
+    </div>
+  </nav>
+  <div id="progreso" hidden><div><span id="progreso-texto"></span><b id="progreso-num"></b></div><progress max="1" value="0"></progress></div>
+
+  <section id="v-mezcla" class="vista">
+    <div class="vacio" id="sin-cancion"><h2>Importa una canción para empezar</h2>
+      <p>Vale MP3, MP4, WAV, FLAC, M4A, MKV, MOV y WebM. Si es un vídeo, se usa solo su sonido.</p></div>
+    <div id="con-cancion" hidden>
+      <header><h2 id="titulo"></h2>
+        <div class="fila"><select id="modelo" aria-label="Tipo de separación">
+          <option value="htdemucs_6s">6 pistas: con guitarra y piano</option>
+          <option value="htdemucs_ft">4 pistas: voz más limpia, más lento</option></select>
+          <button id="separar" class="principal">Separar pistas</button></div></header>
+      <div class="fila" id="atajos" hidden><span>Dejar</span>
+        <button data-dejar="todo">Todo</button><button data-dejar="vocals">Solo voz</button>
+        <button data-dejar="-vocals">Todo menos la voz</button><button data-dejar="drums,bass">Batería y bajo</button></div>
+      <div id="carriles"></div>
+      <div class="fila" id="exportar"><span>Exportar</span>
+        <select id="formato" aria-label="Formato"><option value="mp3">MP3</option><option value="wav">WAV</option></select>
+        <button id="exp-mezcla">Lo que suena ahora</button><button id="exp-sueltas">Cada pista por separado</button></div>
+    </div>
+  </section>
+
+  <section id="v-partitura" class="vista" hidden>
+    <div class="fila" id="sacar"><span>Sacar la melodía de</span><select id="mel-pista" aria-label="Pista de la melodía"></select>
+      <label>desde <input id="mel-desde" size="5" placeholder="0:00"></label><label>hasta <input id="mel-hasta" size="5" placeholder="final"></label>
+      <button id="mel-ir" class="principal">Crear partitura</button></div>
+    <p class="nota" id="mel-aviso"></p>
+    <div class="vacio" id="sin-part"><h2>Aún no hay partitura</h2><p>Separa las pistas, elige la voz y pulsa «Crear partitura». También puedes grabar algo con el piano y pasarlo aquí.</p></div>
+    <div id="con-part" hidden>
+      <div class="fila opciones">
+        <label><input type="checkbox" id="o-facil"> Tonalidad fácil</label>
+        <label><input type="checkbox" id="o-ritmo"> Ritmo sencillo</label>
+        <label><input type="checkbox" id="o-nombres"> Nombres de las notas</label>
+        <span class="grupo">Octava <button id="o-baja" aria-label="Bajar una octava">−</button><button id="o-sube" aria-label="Subir una octava">+</button></span>
+        <span class="grupo">Compás <select id="o-compas" aria-label="Compás"><option value="4">4/4</option><option value="3">3/4</option></select>
+          <button id="o-fase" title="Mueve la primera línea de compás un tiempo">Mover un tiempo</button></span>
+        <span class="grupo">Tempo <b id="o-bpm"></b><button id="o-mitad">÷2</button><button id="o-doble">×2</button></span>
+      </div>
+      <div class="fila">
+        <label class="rango">Velocidad <input type="range" id="p-vel" min="40" max="120" value="100" step="5"><output id="p-vel-n">100 %</output></label>
+        <label id="p-con-l"><input type="checkbox" id="p-con"> Tocar encima de la canción</label>
+        <span class="grupo derecha">Guardar <button id="g-pdf">PDF</button><button id="g-midi">MIDI</button><button id="g-xml">MusicXML</button></span>
+      </div>
+      <p class="nota" id="tono"></p>
+      <div id="papel"><div id="osmd"></div></div>
+      <div class="ed-cab"><h3>Corregir notas</h3><p class="nota">Clic en un hueco: añadir. Arrastrar: mover. Arrastrar el borde derecho: alargar. Doble clic o Supr: borrar.</p>
+        <button id="ed-deshacer" disabled>Deshacer</button><button id="ed-borrar" disabled>Borrar nota</button></div>
+      <div id="rollo" tabindex="0" aria-label="Editor de notas"><canvas></canvas><div id="rollo-ancho"></div></div>
+    </div>
+  </section>
+
+  <section id="v-sinte" class="vista" hidden>
+    <h2>Sonido</h2>
+    <div class="fila" id="sonidos" role="radiogroup" aria-label="Sonido"></div>
+    <div id="mandos"></div>
+    <h2>Grabar</h2>
+    <div class="fila"><button id="rec">Grabar</button>
+      <label>Tempo <input type="number" id="rec-bpm" min="40" max="220" value="90"></label>
+      <label><input type="checkbox" id="rec-metro" checked> Metrónomo</label><span id="rec-estado" class="nota"></span></div>
+    <div class="fila" id="toma" hidden><button id="t-oir">Escuchar</button><button id="t-part">Pasar a partitura</button><button id="t-wav">Guardar WAV</button><button id="t-midi">Guardar MIDI</button></div>
+    <h2>Tocar con el teclado del ordenador</h2>
+    <p>La fila <kbd>Z</kbd><kbd>X</kbd><kbd>C</kbd><kbd>V</kbd><kbd>B</kbd><kbd>N</kbd><kbd>M</kbd> son Do, Re, Mi, Fa, Sol, La, Si. La fila <kbd>Q</kbd>…<kbd>P</kbd> sigue una octava más arriba. Las teclas negras están justo encima. <kbd>Espacio</kbd> reproduce o para.</p>
+  </section>
+  <section id="v-practica" class="vista" hidden>
+    <div class="fila" id="pr-mandos">
+      <label><input type="checkbox" id="pr-espera"> Esperar a que toque cada nota</label>
+      <label id="pr-oct-l"><input type="checkbox" id="pr-oct" checked> Cualquier octava</label>
+      <label class="rango">Velocidad <input type="range" id="pr-vel" min="40" max="120" value="100" step="5"><output id="pr-vel-n">100 %</output></label>
+      <button id="pr-inicio">Desde el principio</button><span id="pr-marcador"></span></div>
+    <div class="vacio" id="pr-vacio"><h2>Primero hace falta una partitura</h2><p>Créala en la pestaña «Partitura» y vuelve aquí para practicarla.</p></div>
+    <canvas id="caida" hidden></canvas>
+  </section>
+
+  <section id="v-youtube" class="vista" hidden>
+    <form class="fila" id="yt-form"><input id="yt-url" type="text" placeholder="Pega un enlace de YouTube" aria-label="Enlace de YouTube"><button class="principal">Abrir vídeo</button></form>
+    <div id="yt-zona"><div><div id="yt-marco"><p>El vídeo se verá aquí, encima del piano.</p></div>
+      <div class="fila" id="yt-mandos" hidden><span>Velocidad</span><span class="grupo" id="yt-vel"></span>
+        <span class="grupo">Repetir de <button id="yt-a" title="Marca el inicio en el momento actual">Inicio</button> a <button id="yt-b" title="Marca el final en el momento actual">Final</button><button id="yt-q" disabled>Quitar</button></span></div></div>
+      <div><h3>Tus vídeos</h3><ul id="yt-lista"></ul></div></div>
+    <p class="nota">Usa el reproductor de YouTube y necesita internet. Los vídeos no se descargan.</p>
+  </section>
+
+  <section id="v-convertir" class="vista" hidden>
+    <h2>Convertir archivos</h2>
+    <p>Elige varias canciones o vídeos de tu PC. De los vídeos se guarda solo el sonido.</p>
+    <div class="fila"><label class="boton principal">Elegir archivos<input type="file" id="c-archivos" accept="audio/*,video/*,.mkv,.flac" multiple hidden></label>
+      <label>a <select id="c-formato" aria-label="Formato de salida"><option value="mp3">MP3</option><option value="wav">WAV</option><option value="flac">FLAC</option></select></label>
+      <label id="c-cal-l">con calidad <select id="c-calidad"><option value="320">alta (320 kbps)</option><option value="192">media (192 kbps)</option><option value="128">baja (128 kbps)</option></select></label>
+      <button id="c-carpeta">Abrir carpeta de salida</button></div>
+    <ul id="c-lista"></ul>
+  </section>
+  <footer id="piano-zona"><div id="piano" aria-label="Piano"></div></footer>
+</main>
+<div id="aviso" role="status" hidden><span></span><button hidden>Abrir carpeta</button></div>
+<div id="soltar" hidden>Suelta el archivo para importarlo</div>
+<div id="impresion"></div>
+<script src="/web/lib/opensheetmusicdisplay.min.js"></script>
+<script src="/web/sinte.js"></script><script src="/web/partitura.js"></script><script src="/web/app.js"></script><script src="/web/extras.js"></script>
+</body></html>

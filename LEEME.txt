@@ -1,0 +1,61 @@
+ESTUDIO MUSICAL 2
+
+SI YA TIENES LA VERSIÓN 1
+1. Cierra la app: la ventana negra y la pestaña del navegador.
+2. Abre este ZIP y entra en la carpeta EstudioMusical. Copia todo lo que hay dentro.
+3. Pégalo en la carpeta donde instalaste la versión 1 (la que tiene la carpeta «entorno»)
+   y elige «Reemplazar los archivos en el destino».
+4. Abre instalar.bat en esa carpeta. Solo descarga lo nuevo.
+Tus canciones, pistas y partituras se conservan.
+
+INSTALAR DESDE CERO
+1. Extrae el ZIP entero en una carpeta corta, por ejemplo C:\EstudioMusical.
+2. Abre instalar.bat. Si Windows muestra un aviso azul: Más información > Ejecutar de todas formas.
+3. Si falta Python 3.11, lo instala y te pide abrir instalar.bat otra vez.
+Necesitas unos 8 GB libres e internet.
+
+ABRIRLA
+Doble clic en «Estudio Musical», en el escritorio. Se abre en su propia ventana.
+Para salir, cierra la ventana. No muevas la carpeta: el acceso directo dejaría de funcionar
+(si la mueves, abre instalar.bat otra vez).
+
+DE CANCIÓN A PARTITURA
+1. Importa un MP3 o MP4 (también WAV, FLAC, M4A, MKV, MOV y WebM). Máximo 20 minutos.
+2. Pulsa «Separar pistas».
+3. En «Partitura», elige Voz y pulsa «Crear partitura».
+4. Escúchala y corrige las notas en el editor de abajo.
+5. Guárdala en PDF, MIDI o MusicXML (este último se abre en MuseScore).
+
+PRACTICAR
+Las notas caen hacia su tecla. Con «Esperar a que toque cada nota», la melodía se para
+hasta que aciertas la tecla marcada. Se toca con el teclado del PC o con el ratón.
+
+YOUTUBE
+Pega un enlace y el vídeo se ve encima del piano. Puedes ir más despacio y repetir un trozo.
+No se descarga nada. Algunos autores no permiten ver sus vídeos fuera de YouTube.
+
+CONVERTIR
+Pasa varios archivos de golpe a MP3, WAV o FLAC.
+Todo lo que exportas o conviertes va a Descargas > Estudio Musical.
+
+SI LA PARTITURA NO SALE BIEN
+- Las notas duran el doble o la mitad: usa Tempo ÷2 o ×2.
+- Las líneas de compás no caen en el tiempo fuerte: pulsa «Mover un tiempo».
+- La melodía pasa a otro instrumento: elige esa pista y rellena «desde» y «hasta».
+- Falta detalle: quita «Ritmo sencillo».
+- Los tresillos no se escriben como tales: se ajustan a corcheas o semicorcheas.
+
+SI ALGO FALLA
+- No se abre la ventana: prueba abrir_en_navegador.bat y mira registro.txt.
+- El icono de la barra de tareas no es el de la app: desánclala, abre instalar.bat,
+  abre la app desde el escritorio y ánclala otra vez.
+- La separación va lenta: abajo a la izquierda debe poner el nombre de tu gráfica. Si no,
+  actualiza el controlador de NVIDIA, borra la carpeta «entorno» y abre instalar.bat.
+
+DESINSTALAR
+Borra la carpeta y los accesos directos. Los modelos de IA quedan en
+C:\Users\TU_USUARIO\.cache\torch.
+
+HECHO CON
+Demucs (separación), librosa (melodía), FFmpeg (audio), OpenSheetMusicDisplay (partitura)
+y pywebview (ventana).
