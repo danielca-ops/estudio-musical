@@ -48,6 +48,8 @@ In **Sheet music**, click **Create sheet music** and choose **Melody only**, **T
 
 In **Practice**, press play. With **Wait for me to play each note**, the melody stops until you hit the right key. You play with the mouse or the computer keyboard.
 
+The bar at the top, the 5-second buttons and the ← and → keys move through the song. **Sheet music** and **Practice** share the same position.
+
 #### 4. Play and record
 
 In **Sound and recording** you choose the sound, record with a metronome and turn your recording into sheet music.
@@ -121,6 +123,8 @@ En **Partitura**, pulsa **Crear partitura** y elige **Solo melodía**, **Dos man
 #### 3. Practica
 
 En **Practicar**, pulsa reproducir. Con **Esperar a que toque cada nota**, la melodía se para hasta que aciertas la tecla. Se toca con el ratón o con el teclado del PC.
+
+La barra de arriba, los botones de 5 segundos y las teclas ← y → mueven la canción. **Partitura** y **Practicar** comparten la posición.
 
 #### 4. Toca y graba
 

@@ -8,6 +8,12 @@
 
 Changes that are ready but not in a version yet.
 
+**Added**
+- Go back and forward in Sheet music and Practice, with a position bar, 5-second buttons and the ← and → keys.
+
+**Changed**
+- Stems, Sheet music and Practice share the same position: move it in one and the others follow.
+
 ### 3.1.0 (2027-01-01)
 
 **Added**
@@ -72,6 +78,12 @@ First version, not published on GitHub.
 ### Sin publicar
 
 Cambios listos que todavía no están en ninguna versión.
+
+**Nuevo**
+- Adelantar y retroceder en Partitura y Practicar, con una barra de posición, botones de 5 segundos y las teclas ← y →.
+
+**Cambios**
+- Pistas, Partitura y Practicar comparten la posición: si la mueves en una, las demás la siguen.
 
 ### 3.1.0 (01-01-2027)
 

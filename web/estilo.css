@@ -31,6 +31,7 @@ nav [role=tab][aria-selected=true]{border-color:var(--rojo)}
 .redondo:hover:not(:disabled){background:var(--rojo)}
 .redondo::before{content:"";border-left:14px solid #fff;border-block:9px solid transparent;margin-left:4px}
 .redondo.sonando::before{box-sizing:border-box;border:0;width:13px;height:16px;margin:0;border-inline:4.5px solid #fff}
+#mover{display:flex;align-items:center;gap:10px;padding:8px 20px;background:var(--panel);border-bottom:1px solid var(--linea)}#mover input{flex:1;min-width:0;cursor:pointer}#mover button{white-space:nowrap}
 #progreso{padding:10px 20px;background:var(--panel)}#progreso div{display:flex;justify-content:space-between}progress{width:100%;height:8px;accent-color:var(--rojo)}
 .vista{flex:1;overflow:auto;padding:18px 20px;min-height:0}
 .vista>*+*{margin-top:12px}#con-cancion>*+*,#con-part>*+*{margin-top:12px}
