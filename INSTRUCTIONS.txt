@@ -7,7 +7,8 @@ INSTALL
 1. Extract the whole ZIP into a short path, for example C:\EstudioMusical.
 2. Open instalar.bat. If Windows shows a blue warning: More info > Run anyway.
 3. If Python 3.11 is missing, it is installed and you are asked to open instalar.bat again.
-You need about 8 GB of free space and an internet connection.
+You need about 10 GB of free space and an internet connection. An NVIDIA card is strongly
+recommended.
 
 UPDATE
 1. Close the app.
@@ -22,8 +23,9 @@ Do not move the folder: the shortcut would stop working (if you move it, open in
 
 FROM SONG TO SHEET MUSIC
 1. Import an MP3 or MP4 (WAV, FLAC, M4A, MKV, MOV and WebM also work). 20 minutes at most.
-2. Click "Split into stems".
-3. In "Sheet music", choose Vocals and click "Create sheet music".
+2. Choose the quality and click "Split into stems". Fast aims to finish within 5 minutes with
+   an NVIDIA card; Accurate has no time limit.
+3. In "Sheet music", click "Create sheet music" and choose melody, two hands or whole song.
 4. Listen to it and correct the notes in the editor below.
 5. Save it as PDF, MIDI or MusicXML (MuseScore can open MusicXML).
 
@@ -42,7 +44,8 @@ Everything you export or convert goes to Downloads > Estudio Musical.
 IF THE SHEET MUSIC IS WRONG
 - Notes last twice or half as long as they should: use Tempo /2 or x2.
 - Bar lines do not fall on the strong beat: click "Shift one beat".
-- The melody moves to another instrument: choose that stem and fill in "from" and "to".
+- Only one part is wrong: fill in "from" and "to" and create it again in Accurate quality.
+- An instrument plays the melody: choose it in "Get the melody from".
 - Detail is missing: turn off "Simple rhythm".
 - Triplets are not written as such: they are rounded to eighth or sixteenth notes.
 
@@ -55,8 +58,8 @@ IF SOMETHING FAILS
   If not, update the NVIDIA driver, delete the "entorno" folder and open instalar.bat.
 
 UNINSTALL
-Delete the folder and the shortcuts. The AI models are in C:\Users\YOUR_USER\.cache\torch.
+Delete the folder and the shortcuts. If you used version 1 or 2, also delete
+C:\Users\YOUR_USER\.cache\torch.
 
 BUILT WITH
-Demucs (stems), librosa (melody), FFmpeg (audio), OpenSheetMusicDisplay (sheet music)
-and pywebview (window).
+See LICENCIAS.txt.

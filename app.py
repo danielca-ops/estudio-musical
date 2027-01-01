@@ -12,13 +12,12 @@ CANCIONES = AQUI / "canciones"
 CANCIONES.mkdir(exist_ok=True)
 PUERTO = 8765
 MAX_MIN = 20
-VERSION = 3
+VERSION = 4
 ENLACES = AQUI / "enlaces.json"
 AJUSTES = AQUI / "ajustes.json"
 IDIOMAS = ("en", "es")  # el primero es el predeterminado
 ventana = None
-MODELOS = {"htdemucs_6s", "htdemucs_ft"}
-PISTAS = {"original", "vocals", "drums", "bass", "guitar", "piano", "other"}
+PISTAS = {"original", "vocals", "drums", "bass", "guitar", "piano", "strings", "synth", "wind", "other"}
 
 app = Flask(__name__, static_folder=None)
 trabajos, cerrojo = {}, threading.Lock()
@@ -83,9 +82,12 @@ def ruta_pista(c, pista):
 def lanzar(fn):
     tid = uuid.uuid4().hex[:12]
     t = trabajos[tid] = {"estado": "en marcha", "progreso": 0, "mensaje": "Preparando"}
+    inicio = time.monotonic()
 
     def avisar(p, msg=None):
         t["progreso"] = round(float(p), 3)
+        va = time.monotonic() - inicio
+        t["quedan"] = round(va * (1 - p) / p) if p > 0.08 and va > 15 and "Descargando" not in t["mensaje"] else None
         if msg:
             t["mensaje"] = msg
 
@@ -309,42 +311,29 @@ def audio(cid, pista):
 @app.post("/api/canciones/<cid>/separar")
 def separar(cid):
     c = carpeta(cid)
-    modelo = request.get_json().get("modelo")
-    if modelo not in MODELOS:
+    modo = request.get_json().get("modo")
+    if modo not in motor.MODOS:
         abort(400)
 
     def tarea(avisar):
-        motor.separar(c / "original.wav", c / "pistas", modelo, avisar)
+        motor.separar(c / "original.wav", c / "pistas", modo, avisar)
         return ficha(c)
     return lanzar(tarea)
 
 
-@app.post("/api/canciones/<cid>/melodia")
-def melodia(cid):
+@app.post("/api/canciones/<cid>/transcribir")
+def transcribir(cid):
     c = carpeta(cid)
     d = request.get_json()
-    pista = d.get("pista", "original")
-    r = ruta_pista(c, pista)
+    modo = d.get("modo")
+    if modo not in motor.MODOS:
+        abort(400)
+    if not (c / "pistas").exists():
+        raise ErrorUsuario("Primero separa las pistas: la partitura se hace con todas ellas.")
     desde = max(0.0, float(d.get("desde") or 0))
     hasta = float(d["hasta"]) if d.get("hasta") else None
-
-    def tarea(avisar):
-        p = leer(c / "pulso.json")
-        if not p:
-            avisar(0, "Buscando el ritmo de la canción")
-            p = motor.pulso(c / "original.wav")
-            escribir(c / "pulso.json", p)
-        avisar(0, "Escuchando la melodía")
-        notas = motor.melodia(r, pista, desde, hasta, avisar)
-        if not notas:
-            raise ErrorUsuario("No encuentro una melodía clara en esa pista. Prueba con otra pista o con otro trozo.")
-        perfil = motor.np.array(p["croma"])
-        propio = motor.np.zeros(12)
-        for n in notas:
-            propio[n["m"] % 12] += n["b"] - n["a"]
-        perfil = perfil / perfil.sum() + propio / propio.sum()
-        return {"notas": notas, "pulsos": p["pulsos"], "bpm": p["bpm"], "tono": motor.tonalidad(perfil)}
-    return lanzar(tarea)
+    return lanzar(lambda avisar: motor.transcribir(c / "pistas", c / "original.wav", c / "pulso.json", modo,
+                                                   d.get("pista", "auto"), desde, hasta, avisar))
 
 
 @app.route("/api/canciones/<cid>/partitura", methods=["GET", "PUT"])
@@ -398,7 +387,8 @@ def exportar(cid):
     return jsonify(archivo=r.name)
 
 
-NOMBRES = {"es": {"vocals": "voz", "drums": "bateria", "bass": "bajo", "guitar": "guitarra", "other": "resto",
+NOMBRES = {"es": {"vocals": "voz", "drums": "bateria", "bass": "bajo", "guitar": "guitarra",
+                  "strings": "cuerdas", "synth": "sintes", "wind": "viento", "other": "resto",
                   "pistas": "pistas", "mezcla": "mezcla"},
            "en": {"pistas": "stems", "mezcla": "mix"}}  # las pistas ya tienen nombre en inglés
 

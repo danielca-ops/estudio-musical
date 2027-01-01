@@ -12,16 +12,16 @@ The app is in English by default. To use it in Spanish, change **Language** at t
 
 ### What it does
 
-- **Stems:** splits vocals, drums, bass, guitar, piano and everything else, with a volume control for each one.
-- **Sheet music:** transcribes the melody for the right hand. You can correct it and save it as PDF, MIDI or MusicXML.
-- **Practice:** notes fall towards their key, and the app can wait until you play each one.
-- **Sound and recording:** piano and synthesizer with six sounds.
+- **Stems:** splits vocals, drums, bass, guitar, piano, strings, synths and wind, with a volume control for each one.
+- **Sheet music:** uses every stem. Choose melody only, two hands (easy) or the whole song, with chord names. You can correct it and save it as PDF, MIDI or MusicXML.
+- **Practice:** notes fall towards their key, and the app can wait until you play each one. Play one hand while the app plays the other.
+- **Sound and recording:** recorded instruments and two synthesizers.
 - **YouTube:** plays videos above the piano, without downloading them.
 - **Convert:** turns several files into MP3, WAV or FLAC at once.
 
 ### Install
 
-You need Windows 11, about 8 GB of free space and an internet connection. An NVIDIA graphics card makes splitting much faster, but it is not required.
+You need Windows 11, about 10 GB of free space and an internet connection. An NVIDIA graphics card is strongly recommended: without one, splitting a song can take far longer than 5 minutes.
 
 1. On this page, click **Code > Download ZIP** and extract the whole file into a short path, such as `C:\EstudioMusical`.
 2. Open `instalar.bat`. If Windows shows a blue warning, click **More info > Run anyway**.
@@ -34,13 +34,13 @@ To update, close the app, copy the new files over the old ones and open `instala
 
 #### 1. Split the song
 
-Import an MP3, an MP4 or another audio or video file and click **Split into stems**. **M** mutes a stem and **S** plays only that one. You can then export the mix or each stem.
+Import an MP3, an MP4 or another audio or video file, choose the **Quality** and click **Split into stems**. **Fast** aims to finish within 5 minutes with an NVIDIA card. **Accurate** listens to the song several times and has no time limit. **M** mutes a stem and **S** plays only that one. You can then export the mix or each stem.
 
 ![Separated stems with their controls](docs/en/stems.png)
 
 #### 2. Create the sheet music
 
-In **Sheet music**, choose **Vocals** and click **Create sheet music**. If the notes last twice or half as long as they should, use **÷2** or **×2** next to the tempo. Below the score there is an editor for correcting notes.
+In **Sheet music**, click **Create sheet music** and choose **Melody only**, **Two hands, easy** or **Whole song**. If the notes last twice or half as long as they should, use **÷2** or **×2** next to the tempo. Below the score there is an editor for correcting notes.
 
 ![Sheet music for the melody](docs/en/sheet-music.png)
 
@@ -66,13 +66,13 @@ There is more help in [INSTRUCTIONS.txt](INSTRUCTIONS.txt).
 
 ### Limits
 
-- The sheet music is approximate: it works best with clear vocals and usually needs some corrections.
+- The sheet music is approximate and usually needs some corrections, above all in rap, overlapping voices and very dense songs.
 - Triplets are rounded to eighth or sixteenth notes.
 - Use songs you made, bought or that have a free license.
 
 ### Built with
 
-[Demucs](https://github.com/facebookresearch/demucs), [librosa](https://librosa.org), [FFmpeg](https://ffmpeg.org), [OpenSheetMusicDisplay](https://opensheetmusicdisplay.org) and [pywebview](https://pywebview.flowrl.com).
+[Music-Source-Separation-Training](https://github.com/ZFTurbo/Music-Source-Separation-Training), [GAME](https://github.com/openvpi/GAME), [Basic Pitch](https://github.com/spotify/basic-pitch), [Beat This!](https://github.com/CPJKU/beat_this), [librosa](https://librosa.org), [FFmpeg](https://ffmpeg.org), [OpenSheetMusicDisplay](https://opensheetmusicdisplay.org) and [pywebview](https://pywebview.flowrl.com).
 
 ---
 
@@ -86,16 +86,16 @@ La app viene en inglés. Para usarla en español, cambia **Language** a **Españ
 
 ### Qué hace
 
-- **Pistas:** separa voz, batería, bajo, guitarra, piano y resto, con volumen para cada una.
-- **Partitura:** saca la melodía para la mano derecha. Se puede corregir y guardar en PDF, MIDI o MusicXML.
-- **Practicar:** las notas caen hacia su tecla y la app puede esperar a que toques cada una.
-- **Sonido y grabación:** piano y sintetizador con seis sonidos.
+- **Pistas:** separa voz, batería, bajo, guitarra, piano, cuerdas, sintes y viento, con volumen para cada una.
+- **Partitura:** usa todas las pistas. Elige solo la melodía, dos manos (fácil) o la canción entera, con los acordes. Se puede corregir y guardar en PDF, MIDI o MusicXML.
+- **Practicar:** las notas caen hacia su tecla y la app puede esperar a que toques cada una. Tocas una mano y la app toca la otra.
+- **Sonido y grabación:** instrumentos grabados y dos sintetizadores.
 - **YouTube:** reproduce vídeos encima del piano, sin descargarlos.
 - **Convertir:** pasa varios archivos a MP3, WAV o FLAC.
 
 ### Instalar
 
-Necesitas Windows 11, unos 8 GB libres e internet. Una gráfica NVIDIA acelera mucho la separación, pero no es obligatoria.
+Necesitas Windows 11, unos 10 GB libres e internet. Es muy recomendable una gráfica NVIDIA: sin ella, separar una canción puede tardar bastante más de 5 minutos.
 
 1. En esta página, pulsa **Code > Download ZIP** y extráelo entero en una carpeta corta, como `C:\EstudioMusical`.
 2. Abre `instalar.bat`. Si Windows muestra un aviso azul, pulsa **Más información > Ejecutar de todas formas**.
@@ -108,13 +108,13 @@ Para actualizar, cierra la app, copia los archivos nuevos encima de los antiguos
 
 #### 1. Separa las pistas
 
-Importa un MP3, un MP4 u otro archivo de audio o vídeo y pulsa **Separar pistas**. Con **M** silencias una pista y con **S** oyes solo esa. Después puedes exportar la mezcla o cada pista.
+Importa un MP3, un MP4 u otro archivo de audio o vídeo, elige la **Calidad** y pulsa **Separar pistas**. La **rápida** está pensada para acabar en menos de 5 minutos con una gráfica NVIDIA. La **precisa** escucha la canción varias veces y no tiene límite de tiempo. Con **M** silencias una pista y con **S** oyes solo esa. Después puedes exportar la mezcla o cada pista.
 
 ![Pistas separadas con sus controles](docs/es/pistas.png)
 
 #### 2. Crea la partitura
 
-En **Partitura**, elige la voz y pulsa **Crear partitura**. Si las notas duran el doble o la mitad, usa **÷2** o **×2** en el tempo. Debajo de la partitura hay un editor para corregir notas.
+En **Partitura**, pulsa **Crear partitura** y elige **Solo melodía**, **Dos manos, fácil** o **Canción entera**. Si las notas duran el doble o la mitad, usa **÷2** o **×2** en el tempo. Debajo de la partitura hay un editor para corregir notas.
 
 ![Partitura de la melodía](docs/es/partitura.png)
 
@@ -140,10 +140,10 @@ Hay más ayuda en [LEEME.txt](LEEME.txt).
 
 ### Límites
 
-- La partitura es aproximada: funciona mejor con una voz clara y suele necesitar retoques.
+- La partitura es aproximada y suele necesitar retoques, sobre todo en rap, voces superpuestas y canciones muy cargadas.
 - Los tresillos se ajustan a corcheas o semicorcheas.
 - Usa canciones tuyas, compradas o con licencia libre.
 
 ### Hecho con
 
-[Demucs](https://github.com/facebookresearch/demucs), [librosa](https://librosa.org), [FFmpeg](https://ffmpeg.org), [OpenSheetMusicDisplay](https://opensheetmusicdisplay.org) y [pywebview](https://pywebview.flowrl.com).
+[Music-Source-Separation-Training](https://github.com/ZFTurbo/Music-Source-Separation-Training), [GAME](https://github.com/openvpi/GAME), [Basic Pitch](https://github.com/spotify/basic-pitch), [Beat This!](https://github.com/CPJKU/beat_this), [librosa](https://librosa.org), [FFmpeg](https://ffmpeg.org), [OpenSheetMusicDisplay](https://opensheetmusicdisplay.org) y [pywebview](https://pywebview.flowrl.com).

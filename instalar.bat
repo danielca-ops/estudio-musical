@@ -6,10 +6,10 @@ if not exist app.py goto sinextraer
 
 echo.
 echo  Installing Estudio Musical in this folder.
-echo  The first time it needs about 8 GB and takes a while. Updates are quick.
+echo  The first time it needs about 10 GB and takes a while.
 echo.
 echo  Instalando Estudio Musical en esta carpeta.
-echo  La primera vez ocupa unos 8 GB y tarda bastante. Actualizar es rapido.
+echo  La primera vez ocupa unos 10 GB y tarda bastante.
 echo.
 
 py -3.11 --version >nul 2>&1
@@ -36,14 +36,14 @@ nvidia-smi >nul 2>&1
 if errorlevel 1 set "TORCH=https://download.pytorch.org/whl/cpu"
 echo.
 echo  Step 1 of 3: AI engine, the big download / Paso 1 de 3: motor de IA, la descarga grande
-"%PY%" -m pip install torch==2.5.1 torchaudio==2.5.1 --index-url %TORCH%
+"%PY%" -m pip install torch==2.5.1 --index-url %TORCH%
 if errorlevel 1 goto fallo
 echo.
 echo  Step 2 of 3: audio libraries / Paso 2 de 3: librerias de audio
 "%PY%" -m pip install -r requirements.txt
 if errorlevel 1 goto fallo
 echo.
-echo  Step 3 of 3: separation models / Paso 3 de 3: modelos de separacion
+echo  Step 3 of 3: AI models, 2 GB / Paso 3 de 3: modelos de IA, 2 GB
 "%PY%" comprobar.py
 if errorlevel 1 goto fallo
 echo.

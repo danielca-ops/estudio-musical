@@ -1,12 +1,17 @@
-"""Motor de audio: conversión, separación de pistas y detección de la melodía."""
-import subprocess, threading
+"""Motor de audio: conversión, separación de pistas, transcripción y exportación."""
+import json, subprocess, threading, time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 import numpy as np
 import soundfile as sf
 import imageio_ffmpeg
+from separador import AQUI, ErrorDescarga, Presupuesto
 
 SR = 44100
 FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
 _NOWIN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+LIMITE_RAPIDO = 300  # segundos
+MODOS = ("rapido", "preciso")
 
 
 class ErrorUsuario(Exception):
@@ -20,22 +25,27 @@ def ffmpeg(*args):
 
 
 def a_wav(origen, destino):
-    """Convierte cualquier audio o vídeo a WAV estéreo de 44,1 kHz."""
-    code, err = ffmpeg("-i", origen, "-map", "0:a:0", "-vn", "-ac", 2, "-ar", SR,
-                       "-c:a", "pcm_s16le", destino)
-    if code:
-        if "matches no streams" in err:
-            raise ErrorUsuario("Ese vídeo no tiene sonido.")
-        raise ErrorUsuario("No he podido leer ese archivo. Puede estar dañado, protegido o no ser audio ni vídeo.")
-    info = sf.info(str(destino))
-    if info.frames < SR:
+    """Convierte cualquier audio o vídeo a WAV estéreo de 44,1 kHz.
+
+    Los MP3 de canciones muy fuertes se pasan del máximo al descomprimirlos: se leen con decimales
+    y se baja el volumen lo justo, en lugar de recortar la onda."""
+    tmp = Path(destino).with_suffix(".f32.wav")
+    try:
+        code, err = ffmpeg("-i", origen, "-map", "0:a:0", "-vn", "-ac", 2, "-ar", SR, "-c:a", "pcm_f32le", tmp)
+        if code:
+            if "matches no streams" in err:
+                raise ErrorUsuario("Ese vídeo no tiene sonido.")
+            raise ErrorUsuario("No he podido leer ese archivo. Puede estar dañado, protegido o no ser audio ni vídeo.")
+        x, _ = sf.read(str(tmp), dtype="float32", always_2d=True)
+    finally:
+        tmp.unlink(missing_ok=True)
+    if len(x) < SR:
         raise ErrorUsuario("El audio dura menos de un segundo.")
-    return info.frames / SR
-
-
-# ---------- separación ----------
-_modelos = {}
-_candado = threading.Lock()
+    pico = float(np.abs(x).max())
+    if pico > 0.98:
+        x *= 0.98 / pico
+    sf.write(str(destino), x, SR, subtype="PCM_24")
+    return len(x) / SR
 
 
 def dispositivo():
@@ -48,242 +58,152 @@ def dispositivo():
         return None, None
 
 
-def cargar_modelo(nombre):
-    if nombre not in _modelos:
-        from demucs.pretrained import get_model
-        try:
-            _modelos[nombre] = get_model(nombre).eval()
-        except Exception as e:
-            raise ErrorUsuario("No he podido descargar el modelo de separación. "
-                               f"Comprueba la conexión a internet y repite. ({type(e).__name__})")
-    return _modelos[nombre]
-
-
-class _Tqdm:
-    """Sustituye la barra de progreso de Demucs para enseñarla en la app."""
-    def __init__(self, vueltas, avisar):
-        self.vueltas, self.vuelta, self.avisar = vueltas, 0, avisar
-
-    def tqdm(self, it, **_):
-        it = list(it)
-        for i, x in enumerate(it):
-            yield x
-            self.avisar((self.vuelta + (i + 1) / len(it)) / self.vueltas)
-        self.vuelta += 1
-
-
-def separar(wav, carpeta, nombre, avisar):
+# ---------- separación ----------
+def separar(wav, carpeta, modo, avisar):
     import torch
-    import demucs.apply as da
-    with _candado:
-        avisar(0, "Cargando el modelo (la primera vez se descarga)")
-        modelo = cargar_modelo(nombre)
-        x, _ = sf.read(str(wav), dtype="float32", always_2d=True)
-        mezcla = torch.from_numpy(x.T.copy())
-        ref = mezcla.mean(0)
-        media, desv = ref.mean(), ref.std()
-        if desv < 1e-6:
-            raise ErrorUsuario("Esa canción está en silencio.")
-        mezcla = (mezcla - media) / desv
-        vueltas = len(getattr(modelo, "models", [0]))
-
-        def correr(dev):
-            original = da.tqdm
-            da.tqdm = _Tqdm(vueltas, lambda f: avisar(f, "Separando pistas"))
-            try:
-                with torch.no_grad():
-                    return da.apply_model(modelo, mezcla[None], device=dev, shifts=0,
-                                          split=True, overlap=0.25, progress=True)[0].cpu()
-            finally:
-                da.tqdm = original
-
-        dev, _ = dispositivo()
+    import separador
+    x, _ = sf.read(str(wav), dtype="float32", always_2d=True)
+    if np.abs(x).max() < 1e-4:
+        raise ErrorUsuario("Esa canción está en silencio.")
+    x = torch.from_numpy(x.T.copy())
+    dev, _ = dispositivo()
+    reloj = Presupuesto(LIMITE_RAPIDO if modo == "rapido" else None)
+    try:
         try:
-            salida = correr(dev)
-        except RuntimeError as e:
-            if dev != "cuda" or "memory" not in str(e).lower():
-                raise
+            sal = separador.separar(x, modo, dev, avisar, reloj)
+        except torch.cuda.OutOfMemoryError:
+            separador._cargados.clear()
             torch.cuda.empty_cache()
             avisar(0, "Falta memoria en la gráfica: sigo con el procesador")
-            salida = correr("cpu")
-        salida = salida * desv + media
-        carpeta.mkdir(exist_ok=True)
-        for viejo in carpeta.glob("*.wav"):
-            viejo.unlink()
-        for fuente, s in zip(modelo.sources, salida):
-            sf.write(str(carpeta / f"{fuente}.wav"), s.numpy().T.clip(-1, 1), SR, subtype="PCM_16")
-        if dev == "cuda":
-            torch.cuda.empty_cache()
-        return list(modelo.sources)
+            sal = separador.separar(x, modo, "cpu", avisar, reloj)
+    except ErrorDescarga:
+        raise ErrorUsuario("No he podido descargar un modelo. Comprueba la conexión a internet y repite.")
+    avisar(0.98, "Guardando las pistas")
+    nueva = carpeta.with_name("pistas-nuevas")
+    _vaciar(nueva)
+    nueva.mkdir()
+    # el mismo volumen para todas: así la suma sigue siendo la canción y ninguna se recorta
+    k = min(1.0, 0.98 / max(float(s.abs().max()) for s in sal.values()))
+    for p, s in sal.items():
+        sf.write(str(nueva / f"{p}.wav"), (s * k).numpy().T, SR, subtype="PCM_24")
+    (nueva / "modo.txt").write_text(modo)
+    _vaciar(carpeta)
+    nueva.rename(carpeta)
 
 
-# ---------- melodía ----------
-RANGOS = {"bass": (30, 400), "guitar": (75, 1320), "piano": (60, 2100), "vocals": (65, 1100)}
+def _vaciar(c):
+    import shutil
+    shutil.rmtree(c, ignore_errors=True)
 
 
-def _mono(ruta, sr, desde=0.0, hasta=None):
+# ---------- partitura ----------
+def _leer(ruta, sr, desde=0.0, hasta=None):
     import librosa
-    info = sf.info(str(ruta))
-    a = int(desde * info.samplerate)
-    b = info.frames if hasta is None else min(info.frames, int(hasta * info.samplerate))
-    if b - a < info.samplerate // 2:
-        raise ErrorUsuario("El trozo elegido es demasiado corto.")
-    x, r = sf.read(str(ruta), start=a, stop=b, dtype="float32", always_2d=True)
-    return librosa.resample(x.mean(1), orig_sr=r, target_sr=sr)
+    with sf.SoundFile(str(ruta)) as f:
+        a = int(desde * f.samplerate)
+        b = f.frames if hasta is None else min(f.frames, int(hasta * f.samplerate))
+        if b - a < f.samplerate:
+            raise ErrorUsuario("El trozo elegido es demasiado corto.")
+        f.seek(a)
+        x = f.read(b - a, dtype="float32", always_2d=True).mean(1)
+    return x if sr == SR else librosa.resample(x, orig_sr=SR, target_sr=sr)
 
 
-def _curva(y, sr, hop, fmin, fmax, avisar):
-    """Altura en semitonos MIDI por fotograma (NaN donde no hay nota). Va por trozos para poder avisar."""
+def _estirar(y, semis):
+    """Cambia tono y velocidad a la vez, como un disco: sirve para escuchar lo mismo de otra forma."""
     import librosa
-    marco = 4096 if fmin < 45 else 2048
-    trozo, margen = hop * 860, hop * 20
-    total = len(y) // hop + 1
-    f0 = np.full(total, np.nan)
-    for i in range(0, len(y), trozo):
-        a, b = max(0, i - margen), min(len(y), i + trozo + margen)
-        if np.abs(y[a:b]).max() > 1e-3:
-            f, voz, _ = librosa.pyin(y[a:b], fmin=fmin, fmax=fmax, sr=sr, frame_length=marco,
-                                     hop_length=hop, resolution=0.1, fill_na=np.nan)
-            f = np.where(voz, f, np.nan)
-            ini = (i - a) // hop
-            n = min(trozo // hop, len(f) - ini, total - i // hop)
-            f0[i // hop:i // hop + n] = f[ini:ini + n]
-        avisar(min(1, (i + trozo) / len(y)))
-    return 69 + 12 * np.log2(f0 / 440)
+    r = 2 ** (semis / 12)
+    return librosa.resample(y, orig_sr=SR * r, target_sr=SR), 1 / r
 
 
-def _notas(midi, y, sr, hop):
-    """Convierte la curva de altura en notas sueltas."""
-    import librosa
-    from scipy.ndimage import median_filter
-    n = len(midi)
-    rms = librosa.feature.rms(y=y, frame_length=1024, hop_length=hop)[0]
-    rms = np.pad(rms, (0, max(0, n - len(rms))))[:n]
-    db = 20 * np.log10(rms + 1e-9)
-    viva = np.isfinite(midi)
-    if not viva.any():
-        return []
-    viva &= db > np.percentile(db[viva], 90) - 32
-    if viva.sum() < 4:
-        return []
-    # desafinación general de la grabación
-    fase = np.angle(np.mean(np.exp(2j * np.pi * midi[viva]))) / (2 * np.pi)
-    midi = midi - fase
-    seg = lambda s: max(1, int(round(s * sr / hop)))
-    # tapa huecos muy cortos (consonantes) dentro de una misma nota
-    i, hueco = 0, seg(0.05)
-    while i < n:
-        if not viva[i]:
-            j = i
-            while j < n and not viva[j]:
-                j += 1
-            if 0 < i and j < n and j - i <= hueco and abs(midi[j] - midi[i - 1]) < 0.7:
-                midi[i:j] = (midi[j] + midi[i - 1]) / 2
-                viva[i:j] = True
-            i = j
+def transcribir(carpeta, original, guardado, modo, pista, desde, hasta, avisar):
+    """Partitura de la canción entera a partir de todas las pistas."""
+    import arreglo, notas, ritmo, voz
+    from separador import carpeta_zip, conseguir
+    reloj = Presupuesto(LIMITE_RAPIDO if modo == "rapido" else None)
+    preciso = modo == "preciso"
+    try:
+        avisar(0, "Buscando el ritmo de la canción")
+        p = None
+        if guardado.exists():
+            p = json.loads(guardado.read_text("utf-8"))
+        if not p or "compas" not in p:
+            ruta = conseguir("pulso.onnx", lambda f: avisar(0.04 * f, "Descargando el modelo de ritmo"))
+            avisar(0.04, "Buscando el ritmo de la canción")
+            p = ritmo.pulsos(_leer(original, 22050), ruta)
+            guardado.write_text(json.dumps(p), "utf-8")
+        R = notas.Rejilla(p["pulsos"])
+        pistas = {f.stem: f for f in carpeta.glob("*.wav")}
+        # acompañamiento y bajo
+        poli = notas.Poli(AQUI / "modelos-incluidos" / "notas.onnx")
+        otros = [q for q in pistas if q not in ("vocals", "drums")]
+        Q = {}
+        for i, q in enumerate(otros):
+            avisar(0.1 + 0.2 * i / max(1, len(otros)), "Escuchando los instrumentos")
+            Q[q] = poli(_leer(pistas[q], 22050), preciso)
+        casillas = {q: notas.en_casillas(R, *v) for q, v in Q.items()}
+        acomp = {q: notas.acompanamiento(R, *v) for q, v in casillas.items() if q != "bass"}
+        croma, graves = np.zeros((R.n, 12)), np.zeros((R.n, 12))
+        for q, (N, _) in casillas.items():
+            for m in range(88):
+                croma[:, (m + 21) % 12] += N[:, m] * (0.5 if q == "bass" else 1)
+                if m < 36:
+                    graves[:, (m + 21) % 12] += N[:, m] * (1 if q == "bass" else 0.3)
+        # voz
+        mel, des = [], 0.0
+        quiere = pista if pista in pistas else "vocals" if "vocals" in pistas else None
+        if quiere == "vocals":
+            nombre = f"GAME-1.0.3-{'large' if preciso else 'medium'}-onnx.zip"
+            g = voz.Game(carpeta_zip(nombre, lambda f: avisar(0.3 + 0.05 * f, "Descargando el modelo de canto")))
+            y = _leer(pistas["vocals"], SR, desde, hasta)
+            a0, a1 = 0.35, 0.95
+            lecturas = [(0, 8)] if not preciso else [(0, 16), (-1, 12), (1, 12)]
+            fuentes, n = [], len(lecturas) + 1
+            for i, (semis, pasos) in enumerate(lecturas):
+                z, vel = (y, 1.0) if not semis else _estirar(y, semis)
+                l = g.notas(z, pasos, avisar=lambda f, i=i: avisar(a0 + (a1 - a0) * (i + f) / n, "Escuchando la melodía"))
+                fuentes.append([[a / vel + desde, b / vel + desde, m - semis] for a, b, m in l])
+            curva = None
+            if reloj.queda() > 100:
+                h, paso, _ = notas.altura(y, SR, avisar=lambda f: avisar(a0 + (a1 - a0) * (n - 1 + f) / n, "Comprobando la afinación"))
+                curva = (h, paso)
+            alturas = [m for l in fuentes for *_, m in l]
+            if curva is not None:
+                alturas += list(curva[0][np.isfinite(curva[0])][::10])
+            des = notas.afinacion(alturas)
+            fuentes = [(0.45 / len(fuentes), [[a, b, m - des] for a, b, m in l]) for l in fuentes]
+            for l in fuentes:
+                for _, _, m in l[1]:
+                    croma[:, int(round(m)) % 12] += 0.02
+            tono = notas.tonalidad(croma.sum(0))
+            if curva is not None:
+                pre = int(desde / curva[1])
+                curva = (0.55, np.concatenate([np.full(pre, np.nan), curva[0] - des]), curva[1])
+            golpe = notas.golpes(R, np.concatenate([np.zeros(int(desde * SR), np.float32), y]), SR, -0.3)
+            mel = [[x["s"], x["d"], x["m"]] for x in notas.decodificar(R, fuentes, curva, tono, golpe)]
         else:
-            i += 1
-    # golpes de voz: bajada y subida clara de volumen dentro de una nota repetida
-    suave = np.convolve(db, np.ones(3) / 3, "same")
-    paso = seg(0.09)
-    corte = np.zeros(n, bool)
-    for k in range(paso, n - paso):
-        if suave[k] == suave[k - paso:k + paso + 1].min():
-            if min(suave[k - paso:k].max(), suave[k:k + paso + 1].max()) - suave[k] > 7:
-                corte[k] = True
-    notas, i = [], 0
-    persistir, minimo = seg(0.07), seg(0.085)
-    while i < n:
-        if not viva[i]:
-            i += 1
-            continue
-        j = i
-        while j < n and viva[j]:
-            j += 1
-        linea = median_filter(midi[i:j], size=min(seg(0.09) | 1, max(1, (j - i) | 1)), mode="nearest")
-        ini, actual, fuera = 0, None, 0
-        bordes = []
-        for k, v in enumerate(linea):
-            if actual is None:
-                actual = np.median(linea[k:k + persistir])
-            if corte[i + k] and k - ini >= minimo:
-                bordes.append(k); ini, actual, fuera = k, None, 0
-                continue
-            if abs(v - actual) > 0.62:
-                fuera += 1
-                if fuera >= persistir:
-                    c = k - fuera + 1
-                    bordes.append(c); ini, fuera = c, 0
-                    actual = np.median(linea[c:k + 1])
-            else:
-                fuera = 0
-                actual += 0.06 * (v - actual)
-        marcas = [0, *bordes, j - i]
-        for a, b in zip(marcas, marcas[1:]):
-            if b - a < minimo:
-                continue
-            tramo = linea[a:b]
-            borde = (b - a) // 5
-            alt = int(round(float(np.median(tramo[borde:b - a - borde] if b - a - 2 * borde > 0 else tramo))))
-            notas.append([(i + a) * hop / sr, (i + b) * hop / sr, alt])
-        i = j
-    # errores de octava: nota suelta a una octava justa de sus vecinas
-    for k in range(1, len(notas) - 1):
-        vec = [m for *_, m in notas[max(0, k - 3):k] + notas[k + 1:k + 4]]
-        d = notas[k][2] - np.median(vec)
-        if abs(d) > 9.5 and max(vec) - min(vec) < 10:
-            notas[k][2] -= 12 * int(np.sign(d))
-    # une trozos seguidos de la misma nota partidos por un adorno, no por un golpe de voz
-    unidas = []
-    for x in notas:
-        p = unidas[-1] if unidas else None
-        c = int(round(x[0] * sr / hop))
-        if p and p[2] == x[2] and x[0] - p[1] < 0.03 and not corte[max(0, c - 2):c + 3].any():
-            p[1] = x[1]
-        else:
-            unidas.append(x)
-    return unidas
-
-
-MAYOR = np.array([6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88])
-MENOR = np.array([6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17])
-
-
-def tonalidad(perfil):
-    mejor = max(((np.corrcoef(np.roll(p, t), perfil)[0, 1], t, m)
-                 for m, p in (("mayor", MAYOR), ("menor", MENOR)) for t in range(12)), key=lambda q: q[0])
-    return {"tonica": int(mejor[1]), "modo": mejor[2]}
-
-
-def pulso(original):
-    """Tiempos de cada pulso de la canción y tempo aproximado."""
-    import librosa
-    y = _mono(original, 22050)
-    fuerza = librosa.onset.onset_strength(y=y, sr=22050, aggregate=np.median)
-    _, b = librosa.beat.beat_track(onset_envelope=fuerza, sr=22050, trim=False)
-    t = librosa.frames_to_time(b, sr=22050)
-    if len(t) < 4:
-        t = np.arange(0, len(y) / 22050 + .5, .5)
-    # los pulsos detectados tiemblan unas milésimas: se suavizan sin perder los cambios de tempo
-    idx = np.arange(len(t))
-    w = 8
-    s = np.array([np.polyval(np.polyfit(idx[max(0, k - w):k + w + 1], t[max(0, k - w):k + w + 1], 1), k) for k in idx])
-    t = np.maximum.accumulate(s)
-    paso = float(np.median(np.diff(t)))
-    antes = np.arange(t[0] - paso, -paso, -paso)[::-1]
-    despues = np.arange(t[-1] + paso, len(y) / 22050 + 2 * paso, paso)
-    t = np.concatenate([antes, t, despues])
-    croma = librosa.feature.chroma_cqt(y=librosa.effects.harmonic(y), sr=22050, hop_length=2048).mean(1)
-    return {"pulsos": [round(float(v), 4) for v in t], "bpm": round(60 / paso, 1), "croma": croma.tolist()}
-
-
-def melodia(ruta, pista, desde, hasta, avisar):
-    import librosa
-    sr, hop = 22050, 256
-    y = _mono(ruta, sr, desde, hasta)
-    fmin, fmax = RANGOS.get(pista, (65, 1320))
-    curva = _curva(y, sr, hop, fmin, fmax, avisar)
-    return [{"a": round(a + desde, 4), "b": round(b + desde, 4), "m": m} for a, b, m in _notas(curva, y, sr, hop)]
+            tono = notas.tonalidad(croma.sum(0))
+        avisar(0.96, "Escribiendo la partitura")
+        ac = notas.acordes(R, croma, graves, p["compas"], p["fase"], tono)
+        tono = notas.relativa(tono, ac)
+        baj = notas.bajo(R, *casillas["bass"]) if "bass" in casillas else []
+        if quiere and quiere != "vocals":
+            mel = [x[:3] for x in baj] if quiere == "bass" else arreglo.linea_principal([acomp[quiere]], R.n)
+        orden = [q for q in ("synth", "guitar", "piano", "wind", "strings", "other") if q in acomp]
+        principal = arreglo.linea_principal([acomp[q] for q in orden], R.n)
+        fin = int(np.ceil(R.u(sf.info(str(original)).duration)))
+        mel = arreglo.rellenar(mel, principal, fin, p["compas"])
+        if not mel and not baj and not any(acomp.values()):
+            raise ErrorUsuario("No encuentro notas claras en esta canción.")
+        base = {"melodia": [[*x, 0] for x in mel],
+                "facil": arreglo.facil(mel, ac, p["compas"], p["fase"]),
+                "completa": arreglo.completa(mel, [acomp[q] for q in orden], baj, ac, fin),
+                "acordes": ac, "fase": p["fase"]}
+        base = json.loads(json.dumps(base, default=lambda v: v.item()))
+        return {"pulsos": p["pulsos"], "bpm": p["bpm"], "compas": p["compas"], "tono": tono, "base": base,
+                "afinacion": round(des, 3) if abs(des) > 0.04 else 0, "modo": modo}
+    except ErrorDescarga:
+        raise ErrorUsuario("No he podido descargar un modelo. Comprueba la conexión a internet y repite.")
 
 
 # ---------- exportar ----------
@@ -293,9 +213,9 @@ def mezclar(rutas_ganancias, destino_wav):
         x, _ = sf.read(str(ruta), dtype="float32", always_2d=True)
         suma = x * g if suma is None else suma + x * g
     pico = float(np.abs(suma).max())
-    if pico > 0.99:
-        suma *= 0.99 / pico
-    sf.write(str(destino_wav), suma, SR, subtype="PCM_16")
+    if pico > 0.98:
+        suma *= 0.98 / pico
+    sf.write(str(destino_wav), suma, SR, subtype="PCM_24")
 
 
 def convertir(origen, destino, fmt, calidad):

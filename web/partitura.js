@@ -11,9 +11,17 @@ const tiempoDe=(P,u)=>aTiempo(P._b??=pulsosDe(P),P.inicio+u/4);
 const unidadDe=(P,t)=>(aPulso(P._b??=pulsosDe(P),t)-P.inicio)*4;
 const bpmDe=P=>Math.round(P.bpm*P.factor);
 
-// Una sola nota a la vez, sin solapes
-function ordenar(ns){ns=ns.filter(n=>n.d>0&&n.s>=0).sort((a,b)=>a.s-b.s||b.d-a.d);const r=[];
-  for(const n of ns){const u=r[r.length-1];if(u&&u.s===n.s)continue;if(u&&u.s+u.d>n.s)u.d=n.s-u.s;r.push({s:n.s,d:n.d,m:n.m});}return r;}
+// Voces: 0 melodía (mano derecha), 1 acompañamiento de la derecha, 2 mano izquierda.
+// La melodía va de una en una; las otras dos voces admiten acordes.
+const vozDe=n=>n.v||0;
+function ordenar(ns){const r=[];
+  for(const v of [0,1,2]){const l=ns.filter(n=>vozDe(n)===v&&n.d>0&&n.s>=0).map(n=>({s:n.s,d:n.d,m:n.m,v})).sort((a,b)=>a.s-b.s||b.d-a.d);
+    if(!v){let u;for(const n of l){if(u&&u.s===n.s)continue;if(u&&u.s+u.d>n.s)u.d=n.s-u.s;r.push(u=n);}continue;}
+    const g=[];for(const n of l){const u=g[g.length-1];if(u&&u.s===n.s){if(!u.l.some(x=>x.m===n.m))u.l.push(n);}else g.push({s:n.s,l:[n]});}
+    g.forEach((x,i)=>{const d=Math.min(Math.max(...x.l.map(n=>n.d)),(g[i+1]?.s??Infinity)-x.s);for(const n of x.l){n.d=d;
+      if(v===1&&r.some(o=>o.v===0&&o.m===n.m&&o.s<n.s+d&&o.s+o.d>n.s))continue;r.push(n);}});}
+  return r.sort((a,b)=>a.s-b.s||a.v-b.v||a.m-b.m);}
+const dosManos=P=>P.notas.some(n=>vozDe(n)===2);
 
 // Ajusta notas en segundos a la rejilla. Devuelve posiciones absolutas (desde el pulso 0)
 function ajustar(P,crudas){
@@ -30,19 +38,32 @@ function ajustar(P,crudas){
     // las respiraciones cortas no se escriben como silencio
     if(sig-f<=2||(sig-f<=3&&f-n.s>=4))f=sig;if(f===Infinity)f=n.s+4;return {s:n.s,d:f-n.s,m:n.m};});
 }
+// Partituras hechas por la app: el servidor ya las entrega en el compás
+function desdeBase(P){
+  const f=P.factor,g=P.sencillo?2:1,c=P.compas,e=x=>f===1?x:Math.round(x*f);
+  const l=P.base[P.estilo].map(([s,d,m,v])=>{const a=Math.round(e(s)/g)*g,b=Math.round(e(s+d)/g)*g;return {s:a,d:Math.max(g,b-a),m,v};}).sort((a,b)=>a.s-b.s);
+  P.fase??=mod(Math.floor(P.base.fase*f),c);
+  const p0=l.length?Math.floor(l[0].s/4):0;P.inicio=p0-mod(p0-P.fase,c);
+  P.notas=ordenar(l.map(n=>({...n,s:n.s-P.inicio*4})));
+  P.acordes=P.base.acordes.map(([s,d,t,k])=>({s:Math.round(e(s)/2)*2-P.inicio*4,d:e(d),t,k})).filter(x=>x.s+x.d>0).map(x=>x.s<0?{...x,s:0,d:x.d+x.s}:x);
+  P.editada=false;
+}
 function reajustar(P){
+  P._b=pulsosDe(P);if(P.base)return desdeBase(P);
   const n=ajustar(P,P.crudas),c=P.compas;
   const peso=Array(c).fill(0);for(const x of n)if(x.s%4===0)peso[mod(x.s/4,c)]+=Math.min(x.d,12);
   if(P.fase==null)P.fase=peso.indexOf(Math.max(...peso));
   const p0=Math.floor(n[0].s/4);P.inicio=p0-mod(p0-P.fase,c);
   P.notas=ordenar(n.map(x=>({...x,s:x.s-P.inicio*4})));P.editada=false;
 }
-function moverCompas(P){const c=P.compas*4;P.fase=mod((P.fase??0)-1,P.compas);P.inicio--;P.notas.forEach(n=>n.s+=4);
-  while(P.notas.length&&P.notas[0].s>=c){P.notas.forEach(n=>n.s-=c);P.inicio+=P.compas;}}
-function recolocar(P){if(!P.notas.length)return;const c=P.compas*4,k=Math.floor(P.notas[0].s/c);if(k){P.notas.forEach(n=>n.s-=c*k);P.inicio+=P.compas*k;}}
+const mover=(P,k)=>{for(const n of P.notas)n.s+=k;for(const a of P.acordes||[])a.s+=k;};
+function moverCompas(P){const c=P.compas*4;P.fase=mod((P.fase??0)-1,P.compas);P.inicio--;mover(P,4);
+  while(P.notas.length&&P.notas[0].s>=c){mover(P,-c);P.inicio+=P.compas;}}
+function recolocar(P){if(!P.notas.length)return;const c=P.compas*4,k=Math.floor(P.notas[0].s/c);if(k){mover(P,-c*k);P.inicio+=P.compas*k;}}
 
 function transporte(P){
   let t=0;if(P.facil){t=mod((P.tono.modo==='mayor'?0:9)-P.tono.tonica,12);if(t>6)t-=12;}
+  if(P.base&&P.estilo!=='melodia')return t+12*(P.octava||0);  // las dos manos ya vienen en su sitio
   const o=P.notas.map(n=>n.m).sort((a,b)=>a-b),med=o.length?o[o.length>>1]:69;
   return t+12*Math.round((69-med-t)/12)+12*(P.octava||0);
 }
@@ -57,24 +78,40 @@ function trocear(pos,largo,silencio){const r=[];while(largo>0){
     d===4?pos%(silencio?4:2)===0:d===2?pos%2===0||(pos%4===1&&!silencio):true));
   r.push(d);pos+=d;largo-=d;}return r;}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function aMusicXML(P){
+// acordes: t = nota fundamental (0-11), k = tipo
+const CIFRA={'':['major',''],m:['minor','m'],'7':['dominant','7'],maj7:['major-seventh','maj7'],m7:['minor-seventh','m7'],dim:['diminished','dim'],sus4:['suspended-fourth','sus4'],aug:['augmented','aug'],'5':['power','5']};
+const nombreAcorde=(a,tr,q)=>deletrear(mod(a.t+tr,12)+60,q).nombre+CIFRA[a.k][1];
+function aMusicXML(P,ver){
   const tr=transporte(P),q=quintasDe(P,tr),C=P.compas*4,fin=P.notas.length?Math.max(...P.notas.map(n=>n.s+n.d)):C;
-  const compases=Array.from({length:Math.ceil(fin/C)},()=>[]);
-  const poner=(s,d,m)=>{const total=[];let p=s,resto=d;while(resto>0){const k=Math.min(resto,C-p%C);
-      if(m==null&&k===C)total.push([p,C,true]);else{let o=p;for(const t of trocear(p%C,k,m==null)){total.push([o,t]);o+=t;}}p+=k;resto-=k;}
-    const t=m==null?null:deletrear(m+tr,q);
-    total.forEach(([p,d,entero],i)=>{const [tipo,punt]=TIPOS[d],a=i>0,z=i<total.length-1;let x='<note>';
-      x+=t?`<pitch><step>${t.letra}</step>${t.alt?`<alter>${t.alt}</alter>`:''}<octave>${t.oct}</octave></pitch>`:entero?'<rest measure="yes"/>':'<rest/>';
-      x+=`<duration>${d}</duration>`;if(t){if(a)x+='<tie type="stop"/>';if(z)x+='<tie type="start"/>';}
-      x+='<voice>1</voice>';if(!entero)x+=`<type>${tipo}</type>${punt?'<dot/>':''}`;
-      if(t&&(a||z))x+=`<notations>${a?'<tied type="stop"/>':''}${z?'<tied type="start"/>':''}</notations>`;
-      if(t&&P.nombres&&!a)x+=`<lyric number="1"><syllabic>single</syllabic><text>${t.nombre}</text></lyric>`;
-      compases[p/C|0].push(x+'</note>');});};
-  let pos=0;for(const n of P.notas){if(n.s>pos)poner(pos,n.s-pos,null);poner(n.s,n.d,n.m);pos=n.s+n.d;}
-  if(pos<compases.length*C)poner(pos,compases.length*C-pos,null);
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">\n<score-partwise version="3.1"><work><work-title>${esc(P.titulo)}</work-title></work><part-list><score-part id="P1"><part-name>${T('Piano, mano derecha')}</part-name></score-part></part-list><part id="P1">`+
-    compases.map((c,i)=>`<measure number="${i+1}">`+(i?'':`<attributes><divisions>4</divisions><key><fifths>${q}</fifths><mode>${P.tono.modo==='mayor'?'major':'minor'}</mode></key><time><beats>${P.compas}</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><direction placement="above"><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>${bpmDe(P)}</per-minute></metronome></direction-type><sound tempo="${bpmDe(P)}"/></direction>`)+
-    c.join('')+(i===compases.length-1?'<barline location="right"><bar-style>light-heavy</bar-style></barline>':'')+'</measure>').join('\n')+'</part></score-partwise>';
+  const nc=Math.max(1,Math.ceil(fin/C)),dos=dosManos(P),V=[0,1,2].map(()=>Array.from({length:nc},()=>[])),lleno=[0,1,2].map(()=>Array(nc).fill(false));
+  const hayV1=Array(nc).fill(false);for(const n of P.notas)if(vozDe(n)===1)for(let c=n.s/C|0;c<=((n.s+n.d-1)/C|0);c++)hayV1[c]=true;
+  // ms: alturas que suenan a la vez (null = silencio)
+  const poner=(v,s,d,ms)=>{const total=[];let p=s,resto=d;while(resto>0){const k=Math.min(resto,C-p%C);
+      if(!ms&&k===C)total.push([p,C,true]);else{let o=p;for(const t of trocear(p%C,k,!ms)){total.push([o,t]);o+=t;}}p+=k;resto-=k;}
+    const num=[1,2,5][v],pent=dos?`<staff>${v===2?2:1}</staff>`:'';
+    total.forEach(([p,d,entero],i)=>{const c=p/C|0,[tipo,punt]=TIPOS[d],a=i>0,z=i<total.length-1;
+      if(!ms&&v===1){V[1][c].push(`<forward><duration>${d}</duration><voice>2</voice>${pent}</forward>`);return;}
+      lleno[v][c]||=!!ms;
+      (ms||[null]).forEach((m,j)=>{const t=ms?deletrear(m+tr,q):null;let x='<note>'+(j?'<chord/>':'');
+        x+=t?`<pitch><step>${t.letra}</step>${t.alt?`<alter>${t.alt}</alter>`:''}<octave>${t.oct}</octave></pitch>`:entero?'<rest measure="yes"/>':'<rest/>';
+        x+=`<duration>${d}</duration>`;if(t){if(a)x+='<tie type="stop"/>';if(z)x+='<tie type="start"/>';}
+        x+=`<voice>${num}</voice>`;if(!entero)x+=`<type>${tipo}</type>${punt?'<dot/>':''}`;
+        if(t&&v<2&&hayV1[c]&&d<16)x+=`<stem>${v?'down':'up'}</stem>`;x+=pent;
+        if(t&&(a||z))x+=`<notations>${a?'<tied type="stop"/>':''}${z?'<tied type="start"/>':''}</notations>`;
+        if(t&&P.nombres&&!a&&!v)x+=`<lyric number="1"><syllabic>single</syllabic><text>${t.nombre}</text></lyric>`;
+        V[v][c].push(x+'</note>');});});};
+  for(const v of dos?[0,1,2]:[0,1]){let pos=0;const l=P.notas.filter(n=>vozDe(n)===v);if(v===1&&!l.length)continue;
+    for(let i=0;i<l.length;){const n=l[i],ms=[];while(i<l.length&&l[i].s===n.s)ms.push(l[i++].m);if(n.s>pos)poner(v,pos,n.s-pos,null);poner(v,n.s,n.d,ms);pos=n.s+n.d;}
+    if(pos<nc*C)poner(v,pos,nc*C-pos,null);}
+  const cifras=c=>{if(!P.cifrado||!P.acordes)return'';const l=P.acordes.filter(a=>a.s<(c+1)*C&&a.s>=c*C);if(!l.length)return'';let p=c*C,x='';
+    for(const a of l){if(a.s>p)x+=`<forward><duration>${a.s-p}</duration></forward>`;p=a.s;const t=deletrear(mod(a.t+tr,12)+60,q);
+      x+=ver&&IDIOMA!=='en'?`<direction placement="above"><direction-type><words font-weight="bold">${nombreAcorde(a,tr,q)}</words></direction-type>${dos?'<staff>1</staff>':''}</direction>`:
+        `<harmony placement="above"><root><root-step>${t.letra}</root-step>${t.alt?`<root-alter>${t.alt}</root-alter>`:''}</root><kind text="${CIFRA[a.k][1]}">${CIFRA[a.k][0]}</kind>${dos?'<staff>1</staff>':''}</harmony>`;}
+    return x+(p>c*C?`<backup><duration>${p-c*C}</duration></backup>`:'');};
+  const clave=(n,l,i)=>`<clef${dos?` number="${i}"`:''}><sign>${n}</sign><line>${l}</line></clef>`,atras=`<backup><duration>${C}</duration></backup>`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">\n<score-partwise version="3.1"><work><work-title>${esc(P.titulo)}</work-title></work><part-list><score-part id="P1"><part-name>${dos?'Piano':T('Piano, mano derecha')}</part-name></score-part></part-list><part id="P1">`+
+    Array.from({length:nc},(_,c)=>`<measure number="${c+1}">`+(c?'':`<attributes><divisions>4</divisions><key><fifths>${q}</fifths><mode>${P.tono.modo==='mayor'?'major':'minor'}</mode></key><time><beats>${P.compas}</beats><beat-type>4</beat-type></time>${dos?'<staves>2</staves>':''}${clave('G',2,1)}${dos?clave('F',4,2):''}</attributes><direction placement="above"><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>${bpmDe(P)}</per-minute></metronome></direction-type>${dos?'<staff>1</staff>':''}<sound tempo="${bpmDe(P)}"/></direction>`)+
+    cifras(c)+V[0][c].join('')+(lleno[1][c]?atras+V[1][c].join(''):'')+(dos?atras+V[2][c].join(''):'')+(c===nc-1?'<barline location="right"><bar-style>light-heavy</bar-style></barline>':'')+'</measure>').join('\n')+'</part></score-partwise>';
 }
 // notas: {a,b,m} en pulsos
 function aMidi(notas,bpm,compas=4){

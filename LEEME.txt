@@ -15,7 +15,7 @@ INSTALAR DESDE CERO
 1. Extrae el ZIP entero en una carpeta corta, por ejemplo C:\EstudioMusical.
 2. Abre instalar.bat. Si Windows muestra un aviso azul: Más información > Ejecutar de todas formas.
 3. Si falta Python 3.11, lo instala y te pide abrir instalar.bat otra vez.
-Necesitas unos 8 GB libres e internet.
+Necesitas unos 10 GB libres e internet. Se recomienda mucho una gráfica NVIDIA.
 
 ABRIRLA
 Doble clic en «Estudio Musical», en el escritorio. Se abre en su propia ventana.
@@ -24,8 +24,9 @@ Para salir, cierra la ventana. No muevas la carpeta: el acceso directo dejaría 
 
 DE CANCIÓN A PARTITURA
 1. Importa un MP3 o MP4 (también WAV, FLAC, M4A, MKV, MOV y WebM). Máximo 20 minutos.
-2. Pulsa «Separar pistas».
-3. En «Partitura», elige Voz y pulsa «Crear partitura».
+2. Elige la calidad y pulsa «Separar pistas». La rápida está pensada para acabar en menos de
+   5 minutos con una gráfica NVIDIA; la precisa no tiene límite.
+3. En «Partitura», pulsa «Crear partitura» y elige melodía, dos manos o canción entera.
 4. Escúchala y corrige las notas en el editor de abajo.
 5. Guárdala en PDF, MIDI o MusicXML (este último se abre en MuseScore).
 
@@ -44,7 +45,8 @@ Todo lo que exportas o conviertes va a Descargas > Estudio Musical.
 SI LA PARTITURA NO SALE BIEN
 - Las notas duran el doble o la mitad: usa Tempo ÷2 o ×2.
 - Las líneas de compás no caen en el tiempo fuerte: pulsa «Mover un tiempo».
-- La melodía pasa a otro instrumento: elige esa pista y rellena «desde» y «hasta».
+- Falla solo una parte: rellena «desde» y «hasta» y créala otra vez en calidad precisa.
+- La melodía la lleva un instrumento: elígelo en «Sacar la melodía de».
 - Falta detalle: quita «Ritmo sencillo».
 - Los tresillos no se escriben como tales: se ajustan a corcheas o semicorcheas.
 
@@ -56,9 +58,8 @@ SI ALGO FALLA
   actualiza el controlador de NVIDIA, borra la carpeta «entorno» y abre instalar.bat.
 
 DESINSTALAR
-Borra la carpeta y los accesos directos. Los modelos de IA quedan en
+Borra la carpeta y los accesos directos. Si usaste la versión 1 o 2, borra también
 C:\Users\TU_USUARIO\.cache\torch.
 
 HECHO CON
-Demucs (separación), librosa (melodía), FFmpeg (audio), OpenSheetMusicDisplay (partitura)
-y pywebview (ventana).
+Mira LICENCIAS.txt.
