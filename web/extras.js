@@ -19,7 +19,7 @@ function marcarMeta(){for(const m in tecla)tecla[m].classList.remove('meta');if(
   $('#pr-marcador').textContent=T('{0} de {1} notas · Fallos: {2}',ej.i,ej.g.length,ej.fallos);}
 const apuntar=()=>{ej.faltan=new Set((ej.g[ej.i]?.ms||[]).map(m=>m+transporte(P)));};
 function practicar(si){
-  if(!si){if(ej){uPos=ej.u;ej=null;marcarMeta();$('#play').className='redondo';$('#play').setAttribute('aria-label',T('Reproducir'));}cuadro();return;}
+  if(!si){if(ej){const u=ej.u;ej=null;ponerU(u);marcarMeta();$('#play').className='redondo';$('#play').setAttribute('aria-label',T('Reproducir'));}cuadro();return;}
   if(!P?.notas.length)return;audio();parar();if(uPos>=finPart()-.01)uPos=0;
   const mano=dosManos(P)?$('#pr-mano').value:'las2',es=n=>mano==='las2'||(mano==='izq')===(vozDe(n)===2),g=[];
   for(const n of P.notas)if(es(n)&&n.s>=uPos-.01){const u=g[g.length-1];if(u&&u.s===n.s)u.ms.push(n.m);else g.push({s:n.s,ms:[n.m]});}
@@ -35,13 +35,13 @@ function practicar(si){
 function comprobarNota(m){
   const ok=[...ej.faltan].find(x=>x===m||$('#pr-oct').checked&&mod(m-x,12)===0);
   if(ok!=null){ej.faltan.delete(ok);if($('#pr-oct').checked)for(const x of [...ej.faltan])if(mod(x-m,12)===0)ej.faltan.delete(x);
-    if(!ej.faltan.size){ej.i++;if(ej.i>=ej.g.length){const f=ej.fallos,t=ej.g.length;practicar(false);uPos=0;cuadro();$('#pr-marcador').textContent=T('Terminado: {0} notas. Fallos: {1}',t,f);return;}apuntar();}}
+    if(!ej.faltan.size){ej.i++;if(ej.i>=ej.g.length){const f=ej.fallos,t=ej.g.length;practicar(false);ponerU(0);cuadro();$('#pr-marcador').textContent=T('Terminado: {0} notas. Fallos: {1}',t,f);return;}apuntar();}}
   else{ej.fallos++;const b=tecla[m];b?.classList.add('mal');setTimeout(()=>b?.classList.remove('mal'),250);}
   marcarMeta();
 }
 $('#pr-mano').onchange=()=>{parar();cuadro();};
 $('#pr-espera').onchange=()=>{parar();$('#pr-marcador').textContent=$('#pr-espera').checked?T('Pulsa reproducir y toca la tecla marcada'):'';cuadro();};
-$('#pr-inicio').onclick=()=>{const iba=!!son||!!ej;parar();uPos=0;if(iba)$('#play').click();cuadro();};
+$('#pr-inicio').onclick=()=>{const iba=!!son||!!ej;parar();ponerU(0);if(iba)$('#play').click();cuadro();};
 $('#pr-vel').oninput=e=>{const v=$('#p-vel');v.value=e.target.value;v.oninput({target:v});};
 
 // ---------- importar desde un enlace directo ----------

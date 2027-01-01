@@ -25,6 +25,7 @@
       <span id="tiempo">0:00 / 0:00</span>
     </div>
   </nav>
+  <div id="mover" hidden><button id="atras" aria-label="Retroceder 5 segundos" title="Retroceder 5 segundos">−5 s</button><input type="range" id="barra" min="0" max="1" step="any" value="0" aria-label="Posición en la canción"><button id="adelante" aria-label="Adelantar 5 segundos" title="Adelantar 5 segundos">+5 s</button></div>
   <div id="progreso" hidden><div><span id="progreso-texto"></span><b id="progreso-num"></b></div><progress max="1" value="0"></progress></div>
 
   <div class="fila" id="calidad"><label>Calidad <select id="modo"><option value="rapido">Rápida: pensada para menos de 5 minutos</option><option value="preciso">Precisa: sin límite de tiempo</option></select></label><span class="nota" id="modo-nota"></span></div>
@@ -86,7 +87,7 @@
       <label><input type="checkbox" id="rec-metro" checked> Metrónomo</label><span id="rec-estado" class="nota"></span></div>
     <div class="fila" id="toma" hidden><button id="t-oir">Escuchar</button><button id="t-part">Pasar a partitura</button><button id="t-wav">Guardar WAV</button><button id="t-midi">Guardar MIDI</button></div>
     <h2>Tocar con el teclado del ordenador</h2>
-    <p>La fila <kbd>Z</kbd><kbd>X</kbd><kbd>C</kbd><kbd>V</kbd><kbd>B</kbd><kbd>N</kbd><kbd>M</kbd> son Do, Re, Mi, Fa, Sol, La, Si. La fila <kbd>Q</kbd>…<kbd>P</kbd> sigue una octava más arriba. Las teclas negras están justo encima. <kbd>Espacio</kbd> reproduce o para.</p>
+    <p>La fila <kbd>Z</kbd><kbd>X</kbd><kbd>C</kbd><kbd>V</kbd><kbd>B</kbd><kbd>N</kbd><kbd>M</kbd> son Do, Re, Mi, Fa, Sol, La, Si. La fila <kbd>Q</kbd>…<kbd>P</kbd> sigue una octava más arriba. Las teclas negras están justo encima. <kbd>Espacio</kbd> reproduce o para. Las flechas <kbd>←</kbd> y <kbd>→</kbd> retroceden y adelantan 5 segundos.</p>
   </section>
   <section id="v-practica" class="vista" hidden>
     <div class="fila" id="pr-mandos">
