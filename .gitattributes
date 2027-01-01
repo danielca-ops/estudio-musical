@@ -3,4 +3,6 @@
 *.ps1 -text
 *.ico binary
 *.png binary
+*.mp3 binary
+*.onnx binary
 web/lib/* -text linguist-vendored

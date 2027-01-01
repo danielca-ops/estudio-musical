@@ -27,14 +27,13 @@
   </nav>
   <div id="progreso" hidden><div><span id="progreso-texto"></span><b id="progreso-num"></b></div><progress max="1" value="0"></progress></div>
 
+  <div class="fila" id="calidad"><label>Calidad <select id="modo"><option value="rapido">Rápida: pensada para menos de 5 minutos</option><option value="preciso">Precisa: sin límite de tiempo</option></select></label><span class="nota" id="modo-nota"></span></div>
   <section id="v-mezcla" class="vista">
     <div class="vacio" id="sin-cancion"><h2>Importa una canción para empezar</h2>
       <p>Vale MP3, MP4, WAV, FLAC, M4A, MKV, MOV y WebM. Si es un vídeo, se usa solo su sonido.</p></div>
     <div id="con-cancion" hidden>
       <header><h2 id="titulo"></h2>
-        <div class="fila"><select id="modelo" aria-label="Tipo de separación">
-          <option value="htdemucs_6s">6 pistas: con guitarra y piano</option>
-          <option value="htdemucs_ft">4 pistas: voz más limpia, más lento</option></select>
+        <div class="fila">
           <button id="separar" class="principal">Separar pistas</button></div></header>
       <div class="fila" id="atajos" hidden><span>Dejar</span>
         <button data-dejar="todo">Todo</button><button data-dejar="vocals">Solo voz</button>
@@ -51,12 +50,14 @@
       <label>desde <input id="mel-desde" size="5" placeholder="0:00"></label><label>hasta <input id="mel-hasta" size="5" placeholder="final"></label>
       <button id="mel-ir" class="principal">Crear partitura</button></div>
     <p class="nota" id="mel-aviso"></p>
-    <div class="vacio" id="sin-part"><h2>Aún no hay partitura</h2><p>Separa las pistas, elige la voz y pulsa «Crear partitura». También puedes grabar algo con el piano y pasarlo aquí.</p></div>
+    <div class="vacio" id="sin-part"><h2>Aún no hay partitura</h2><p>Separa las pistas y pulsa «Crear partitura». También puedes grabar algo con el piano y pasarlo aquí.</p></div>
     <div id="con-part" hidden>
+      <div class="fila" id="estilos" role="group" aria-label="Tipo de partitura"><button data-e="melodia">Solo melodía</button><button data-e="facil">Dos manos, fácil</button><button data-e="completa">Canción entera</button></div>
       <div class="fila opciones">
         <label><input type="checkbox" id="o-facil"> Tonalidad fácil</label>
         <label><input type="checkbox" id="o-ritmo"> Ritmo sencillo</label>
         <label><input type="checkbox" id="o-nombres"> Nombres de las notas</label>
+        <label id="o-cifra-l"><input type="checkbox" id="o-cifra"> Acordes</label>
         <span class="grupo">Octava <button id="o-baja" aria-label="Bajar una octava">−</button><button id="o-sube" aria-label="Subir una octava">+</button></span>
         <span class="grupo">Compás <select id="o-compas" aria-label="Compás"><option value="4">4/4</option><option value="3">3/4</option></select>
           <button id="o-fase" title="Mueve la primera línea de compás un tiempo">Mover un tiempo</button></span>
@@ -70,7 +71,7 @@
       <p class="nota" id="tono"></p>
       <div id="papel"><div id="osmd"></div></div>
       <div class="ed-cab"><h3>Corregir notas</h3><p class="nota">Clic en un hueco: añadir. Arrastrar: mover. Arrastrar el borde derecho: alargar. Doble clic o Supr: borrar.</p>
-        <button id="ed-deshacer" disabled>Deshacer</button><button id="ed-borrar" disabled>Borrar nota</button></div>
+        <label id="ed-voz-l">Añadir en <select id="ed-voz"><option value="0">melodía</option><option value="1">acompañamiento, mano derecha</option><option value="2">mano izquierda</option></select></label><button id="ed-deshacer" disabled>Deshacer</button><button id="ed-borrar" disabled>Borrar nota</button></div>
       <div id="rollo" tabindex="0" aria-label="Editor de notas"><canvas></canvas><div id="rollo-ancho"></div></div>
     </div>
   </section>
@@ -90,6 +91,7 @@
   <section id="v-practica" class="vista" hidden>
     <div class="fila" id="pr-mandos">
       <label><input type="checkbox" id="pr-espera"> Esperar a que toque cada nota</label>
+      <label id="pr-mano-l">Tocar con <select id="pr-mano"><option value="der">la derecha</option><option value="izq">la izquierda</option><option value="las2">las dos manos</option></select></label>
       <label id="pr-oct-l"><input type="checkbox" id="pr-oct" checked> Cualquier octava</label>
       <label class="rango">Velocidad <input type="range" id="pr-vel" min="40" max="120" value="100" step="5"><output id="pr-vel-n">100 %</output></label>
       <button id="pr-inicio">Desde el principio</button><span id="pr-marcador"></span></div>

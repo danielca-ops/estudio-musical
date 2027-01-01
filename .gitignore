@@ -1,5 +1,8 @@
-# Librerías instaladas (unos 8 GB)
+# Librerías instaladas (unos 6 GB)
 entorno/
+
+# Modelos de IA descargados (unos 2 GB)
+modelos/
 __pycache__/
 
 # Datos personales: canciones, pistas, partituras y vídeos guardados

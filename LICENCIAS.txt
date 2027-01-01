@@ -1,0 +1,19 @@
+MODELOS Y SONIDOS DE TERCEROS / THIRD-PARTY MODELS AND SOUNDS
+
+Incluidos en este repositorio / Included in this repository
+- modelos-incluidos/notas.onnx: Basic Pitch, Spotify AB. Apache 2.0.
+  https://github.com/spotify/basic-pitch
+- web/muestras/piano: Salamander Grand Piano V3, Alexander Holm. CC BY 3.0
+  (recortado, convertido a MP3 mono / trimmed, converted to mono MP3).
+  https://archive.org/details/SalamanderGrandPianoV3
+- web/muestras (resto / the rest): grabadas de FluidR3 GM, Frank Wen. MIT.
+- web/lib/opensheetmusicdisplay.min.js: OpenSheetMusicDisplay, PhonicScore. BSD 3-Clause.
+- roformer.py: basado en BS-RoFormer de Phil Wang y en Music-Source-Separation-Training
+  de Roman Solovyev / based on both. MIT.
+
+Se descargan al instalar / Downloaded during installation
+- BS PolarFormer y BS Roformer Mega 53, MVSep / Roman Solovyev. MIT.
+  https://github.com/ZFTurbo/Music-Source-Separation-Training
+- GAME 1.0.3, OpenVPI. https://github.com/openvpi/GAME
+- Beat This!, CPJKU; versión ONNX de mosynthkey. MIT.
+  https://github.com/CPJKU/beat_this  https://github.com/mosynthkey/beat_this_cpp
