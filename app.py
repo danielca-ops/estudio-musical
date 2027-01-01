@@ -5,6 +5,7 @@ from urllib.parse import unquote, urlparse
 import requests
 from flask import Flask, Response, abort, jsonify, request, send_file, send_from_directory
 import motor
+import youtube
 from motor import ErrorUsuario
 
 AQUI = Path(__file__).resolve().parent
@@ -186,7 +187,7 @@ def enlace_directo():
     if u.scheme not in ("http", "https") or not u.hostname:
         raise ErrorUsuario("Pega un enlace completo, que empiece por https://")
     if es_youtube(u.hostname):
-        raise ErrorUsuario("Los vídeos de YouTube se ven en la pestaña YouTube, pero no se descargan.")
+        raise ErrorUsuario("Para guardar el sonido de un vídeo de YouTube, usa la pestaña Convertir.")
 
     def tarea(avisar):
         avisar(0, "Conectando")
@@ -279,6 +280,29 @@ def convertir():
         tmp.unlink(missing_ok=True)
         salida.unlink(missing_ok=True)
     return jsonify(archivo=final.name)
+
+
+@app.post("/api/convertir-youtube")
+def convertir_youtube():
+    d = request.get_json()
+    vid, fmt, calidad = str(d.get("id", "")), d.get("formato"), d.get("calidad")
+    if fmt not in ("mp3", "wav", "flac") or calidad not in ("320", "192", "128"):
+        abort(400)
+
+    def tarea(avisar):
+        tmp = CANCIONES / f"tmp-{uuid.uuid4().hex}"
+        tmp.mkdir()
+        try:
+            archivo, titulo = youtube.bajar(vid, tmp, avisar)
+            avisar(.92, "Convirtiendo…")
+            salida = tmp / f"salida.{fmt}"
+            motor.convertir(archivo, salida, fmt, calidad)
+            final = ruta_libre(f"{titulo}.{fmt}")
+            shutil.move(salida, final)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+        return {"archivo": final.name}
+    return lanzar(tarea)
 
 
 @app.route("/api/enlaces", methods=["GET", "PUT"])

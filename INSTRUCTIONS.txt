@@ -35,10 +35,12 @@ you hit the highlighted key. Play with the computer keyboard or the mouse.
 
 YOUTUBE
 Paste a link and the video plays above the piano. You can slow it down and loop a part.
-Nothing is downloaded. Some owners do not allow their videos to be played outside YouTube.
+Some owners do not allow their videos to be played outside YouTube.
 
 CONVERT
 Turns several files into MP3, WAV or FLAC at once.
+You can also paste a YouTube link to save its sound. Use it with your own videos, freely
+licensed ones or with the owner's permission. If it stops working, open instalar.bat again.
 Everything you export or convert goes to Downloads > Estudio Musical.
 
 IF THE SHEET MUSIC IS WRONG

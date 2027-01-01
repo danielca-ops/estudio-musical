@@ -8,6 +8,9 @@
 
 Changes that are ready but not in a version yet.
 
+**Added**
+- Convert: paste a YouTube link and save its sound as MP3, WAV or FLAC. Open `instalar.bat` again after updating.
+
 ### 3.0.0 (2027-01-01)
 
 **Added**
@@ -67,6 +70,9 @@ First version, not published on GitHub.
 ### Sin publicar
 
 Cambios listos que todavía no están en ninguna versión.
+
+**Nuevo**
+- Convertir: pega un enlace de YouTube y guarda su sonido en MP3, WAV o FLAC. Abre `instalar.bat` otra vez después de actualizar.
 
 ### 3.0.0 (01-01-2027)
 

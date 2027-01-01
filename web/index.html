@@ -105,7 +105,7 @@
       <div class="fila" id="yt-mandos" hidden><span>Velocidad</span><span class="grupo" id="yt-vel"></span>
         <span class="grupo">Repetir de <button id="yt-a" title="Marca el inicio en el momento actual">Inicio</button> a <button id="yt-b" title="Marca el final en el momento actual">Final</button><button id="yt-q" disabled>Quitar</button></span></div></div>
       <div><h3>Tus vídeos</h3><ul id="yt-lista"></ul></div></div>
-    <p class="nota">Usa el reproductor de YouTube y necesita internet. Los vídeos no se descargan.</p>
+    <p class="nota">Usa el reproductor de YouTube y necesita internet. Para guardar el sonido de un vídeo, ve a Convertir.</p>
   </section>
 
   <section id="v-convertir" class="vista" hidden>
@@ -115,6 +115,9 @@
       <label>a <select id="c-formato" aria-label="Formato de salida"><option value="mp3">MP3</option><option value="wav">WAV</option><option value="flac">FLAC</option></select></label>
       <label id="c-cal-l">con calidad <select id="c-calidad"><option value="320">alta (320 kbps)</option><option value="192">media (192 kbps)</option><option value="128">baja (128 kbps)</option></select></label>
       <button id="c-carpeta">Abrir carpeta de salida</button></div>
+    <h3>Desde YouTube</h3>
+    <form class="fila" id="c-yt"><input id="c-yt-url" type="text" placeholder="Pega un enlace de YouTube" aria-label="Enlace de YouTube"><button class="principal">Convertir vídeo</button></form>
+    <p class="nota">Se guarda solo el sonido, con el formato y la calidad de arriba. Úsalo con vídeos tuyos, de licencia libre o con permiso de su autor.</p>
     <ul id="c-lista"></ul>
   </section>
   <footer id="piano-zona"><div id="piano" aria-label="Piano"></div></footer>
