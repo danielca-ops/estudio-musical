@@ -19,7 +19,7 @@ _GAME = "https://github.com/openvpi/GAME/releases/download/v1.0.3/"
 ARCHIVOS = {
     "voz.ckpt": (_MSST + "v1.0.20/model_bs_polarformer_float16.ckpt", 102410301),
     "instrumentos.ckpt": (_MSST + "v1.0.21/mvsep_mega_model_bs_roformer_53_stems_v1.ckpt", 1368919887),
-    "pulso.onnx": ("https://raw.githubusercontent.com/mosynthkey/beat_this_cpp/main/onnx/beat_this.onnx", 83077778),
+    "pulso.onnx": ("https://raw.githubusercontent.com/mosynthkey/beat_this_cpp/07ab790a9ec2eda8093d52d249e3ec4f0510ee72/onnx/beat_this.onnx", 83077778),
     "GAME-1.0.3-medium-onnx.zip": (_GAME + "GAME-1.0.3-medium-onnx.zip", 179775226),
     "GAME-1.0.3-large-onnx.zip": (_GAME + "GAME-1.0.3-large-onnx.zip", 361619205),
 }
