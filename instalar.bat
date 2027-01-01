@@ -42,6 +42,8 @@ echo.
 echo  Step 2 of 3: audio libraries / Paso 2 de 3: librerias de audio
 "%PY%" -m pip install -r requirements.txt
 if errorlevel 1 goto fallo
+rem YouTube cambia a menudo: yt-dlp se actualiza siempre, y si falla se sigue con el que hay
+"%PY%" -m pip install --upgrade "yt-dlp[default,deno]"
 echo.
 echo  Step 3 of 3: AI models, 2 GB / Paso 3 de 3: modelos de IA, 2 GB
 "%PY%" comprobar.py

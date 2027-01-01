@@ -16,6 +16,7 @@ El dueño del proyecto está aprendiendo Git: explica los pasos con palabras sen
 | `voz.py` | Notas cantadas (GAME, en ONNX) |
 | `notas.py` | Rejilla, melodía, acompañamiento, bajo, acordes y tonalidad |
 | `arreglo.py` | Partitura de piano: melodía, dos manos fácil o canción entera |
+| `youtube.py` | Baja el sonido de un vídeo de YouTube |
 | `comprobar.py` | Lo usa el instalador: mira la gráfica y descarga los modelos |
 | `ventana_windows.py` | Icono y nombre en la barra de tareas |
 | `web/app.js` | Interfaz, mezclador, reproducción y editor de notas |
@@ -36,7 +37,7 @@ Las notas son `{s, d, m, v}`: inicio y duración en semicorcheas, altura MIDI y 
 ## Reglas
 
 - **Nunca subas** `canciones/`, `modelos/`, `entorno/`, `enlaces.json` ni `ajustes.json`. El repositorio es público.
-- No añadas descargas de YouTube ni de otros servicios de streaming.
+- YouTube: la pestaña Convertir guarda el sonido de un vídeo público (`youtube.py`, con yt-dlp). No añadas cuentas, cookies ni nada que se salte DRM, pagos o restricciones de acceso, ni descargas de otros servicios de streaming.
 - Los `.bat` y `.ps1` van en ASCII y con finales de línea CRLF.
 - El servidor solo escucha en `127.0.0.1` y rechaza peticiones de otras páginas: no lo cambies.
 - Si añades un modelo, una muestra o una librería, apúntalo en `LICENCIAS.txt`.

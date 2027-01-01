@@ -85,3 +85,5 @@ $('#c-archivos').onchange=e=>{const fs=[...e.target.files],fmt=$('#c-formato').v
   for(const f of fs){const li=document.createElement('li'),n=document.createElement('span'),b=document.createElement('b');n.textContent=f.name;b.textContent=T('En espera');li.append(n,b);$('#c-lista').prepend(li);
     cola=cola.then(async()=>{b.textContent=T('Convirtiendo…');try{const r=await(await api(`/api/convertir?nombre=${encodeURIComponent(f.name)}&formato=${fmt}&calidad=${cal}`,{method:'POST',body:f,headers:{'Content-Type':'application/octet-stream'}})).json();b.textContent=T('Listo: {0}',fmt.toUpperCase());n.textContent=r.archivo;}
       catch(err){li.className='mal';b.textContent=err.message;}});}};
+$('#c-yt').onsubmit=e=>{e.preventDefault();const id=ytId($('#c-yt-url').value);if(!id)return aviso(T('Eso no parece un enlace a un vídeo de YouTube.'),true);
+  intenta(async()=>{const r=await trabajo('/api/convertir-youtube',{id,formato:$('#c-formato').value,calidad:$('#c-calidad').value});$('#c-yt-url').value='';guardado(r.archivo);})();};
