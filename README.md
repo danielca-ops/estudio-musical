@@ -16,8 +16,8 @@ The app is in English by default. To use it in Spanish, change **Language** at t
 - **Sheet music:** uses every stem. Choose melody only, two hands (easy) or the whole song, with chord names. You can correct it and save it as PDF, MIDI or MusicXML.
 - **Practice:** notes fall towards their key, and the app can wait until you play each one. Play one hand while the app plays the other.
 - **Sound and recording:** recorded instruments and two synthesizers.
-- **YouTube:** plays videos above the piano, without downloading them.
-- **Convert:** turns several files into MP3, WAV or FLAC at once.
+- **YouTube:** plays videos above the piano.
+- **Convert:** turns several files, or the sound of a YouTube video, into MP3, WAV or FLAC.
 
 ### Install
 
@@ -92,8 +92,8 @@ La app viene en inglés. Para usarla en español, cambia **Language** a **Españ
 - **Partitura:** usa todas las pistas. Elige solo la melodía, dos manos (fácil) o la canción entera, con los acordes. Se puede corregir y guardar en PDF, MIDI o MusicXML.
 - **Practicar:** las notas caen hacia su tecla y la app puede esperar a que toques cada una. Tocas una mano y la app toca la otra.
 - **Sonido y grabación:** instrumentos grabados y dos sintetizadores.
-- **YouTube:** reproduce vídeos encima del piano, sin descargarlos.
-- **Convertir:** pasa varios archivos a MP3, WAV o FLAC.
+- **YouTube:** reproduce vídeos encima del piano.
+- **Convertir:** pasa varios archivos, o el sonido de un vídeo de YouTube, a MP3, WAV o FLAC.
 
 ### Instalar
 

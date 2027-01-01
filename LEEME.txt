@@ -36,10 +36,12 @@ hasta que aciertas la tecla marcada. Se toca con el teclado del PC o con el rat�
 
 YOUTUBE
 Pega un enlace y el vídeo se ve encima del piano. Puedes ir más despacio y repetir un trozo.
-No se descarga nada. Algunos autores no permiten ver sus vídeos fuera de YouTube.
+Algunos autores no permiten ver sus vídeos fuera de YouTube.
 
 CONVERTIR
 Pasa varios archivos de golpe a MP3, WAV o FLAC.
+También puedes pegar un enlace de YouTube para guardar su sonido. Úsalo con vídeos tuyos, de
+licencia libre o con permiso de su autor. Si deja de funcionar, abre instalar.bat otra vez.
 Todo lo que exportas o conviertes va a Descargas > Estudio Musical.
 
 SI LA PARTITURA NO SALE BIEN

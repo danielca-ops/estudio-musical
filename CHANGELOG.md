@@ -14,6 +14,11 @@ Changes that are ready but not in a version yet.
 **Changed**
 - Stems, Sheet music and Practice share the same position: move it in one and the others follow.
 
+### 3.1.0 (2027-01-01)
+
+**Added**
+- Convert: paste a YouTube link and save its sound as MP3, WAV or FLAC. Open `instalar.bat` again after updating.
+
 ### 3.0.0 (2027-01-01)
 
 **Added**
@@ -79,6 +84,11 @@ Cambios listos que todavía no están en ninguna versión.
 
 **Cambios**
 - Pistas, Partitura y Practicar comparten la posición: si la mueves en una, las demás la siguen.
+
+### 3.1.0 (01-01-2027)
+
+**Nuevo**
+- Convertir: pega un enlace de YouTube y guarda su sonido en MP3, WAV o FLAC. Abre `instalar.bat` otra vez después de actualizar.
 
 ### 3.0.0 (01-01-2027)
 

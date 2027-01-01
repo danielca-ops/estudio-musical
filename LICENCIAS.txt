@@ -14,6 +14,9 @@ Incluidos en este repositorio / Included in this repository
 Se descargan al instalar / Downloaded during installation
 - BS PolarFormer y BS Roformer Mega 53, MVSep / Roman Solovyev. MIT.
   https://github.com/ZFTurbo/Music-Source-Separation-Training
+- yt-dlp y yt-dlp-ejs. Unlicense (yt-dlp-ejs incluye partes MIT e ISC / includes MIT and ISC parts).
+  https://github.com/yt-dlp/yt-dlp
+- Deno. MIT. https://github.com/denoland/deno
 - GAME 1.0.3, OpenVPI. https://github.com/openvpi/GAME
 - Beat This!, CPJKU; versión ONNX de mosynthkey. MIT.
   https://github.com/CPJKU/beat_this  https://github.com/mosynthkey/beat_this_cpp
