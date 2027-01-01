@@ -13,6 +13,8 @@ class _Callado:
 
 def _motivo(e):
     t = str(e).lower()
+    if "not a bot" in t or "429" in t:
+        return "YouTube ha frenado las descargas desde tu conexión. Espera un rato y prueba otra vez."
     if "sign in" in t or "members" in t or "drm" in t or "payment" in t or "purchase" in t:
         return "YouTube no deja usar este vídeo sin iniciar sesión o sin pagar, así que no se puede convertir."
     if "private video" in t or "video unavailable" in t or "has been removed" in t:

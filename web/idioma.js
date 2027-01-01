@@ -46,6 +46,7 @@ const EN={
 'YouTube no deja usar este vídeo sin iniciar sesión o sin pagar, así que no se puede convertir.':'YouTube does not allow this video without signing in or paying, so it cannot be converted.',
 'No he podido descargar ese vídeo. Comprueba tu conexión a internet. Si pasa con todos, abre instalar.bat otra vez para actualizar la app.':'That video could not be downloaded. Check your internet connection. If it happens with every video, open instalar.bat again to update the app.',
 'Falta una librería. Abre instalar.bat otra vez para instalarla.':'A library is missing. Open instalar.bat again to install it.',
+'YouTube ha frenado las descargas desde tu conexión. Espera un rato y prueba otra vez.':'YouTube has paused downloads from your connection. Wait a while and try again.',
 'Es un directo. Espera a que termine y se publique.':'This is a live stream. Wait until it ends and is published.',
 'No hay notas para esa mano.':'There are no notes for that hand.',
 };
